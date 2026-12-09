@@ -124,7 +124,7 @@ public class TenantProvisioningService {
                 throw new DomainException(
                         HttpStatus.CONFLICT, "hostname_already_bound_to_different_school");
             }
-            school = schoolRepository.save(new School(displayName.strip(), normalizedSlug));
+            school = schoolRepository.saveAndFlush(new School(displayName.strip(), normalizedSlug));
             isNewSchool = true;
 
             // Create initial shell for principal profile
