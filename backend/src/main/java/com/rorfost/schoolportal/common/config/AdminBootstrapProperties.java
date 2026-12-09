@@ -1,6 +1,7 @@
 package com.rorfost.schoolportal.common.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
 @ConfigurationProperties("app.admin-bootstrap")
 public record AdminBootstrapProperties(
@@ -10,6 +11,9 @@ public record AdminBootstrapProperties(
         String schoolName,
         String schoolHostname,
         String gatewayToken) {
+
+    @ConstructorBinding
+    public AdminBootstrapProperties {}
 
     public AdminBootstrapProperties(
             String initialEmail, String initialPassword, String schoolSlug) {
