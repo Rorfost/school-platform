@@ -84,8 +84,8 @@ public class TenantProvisioningService {
 
     /**
      * Provisions a new school or idempotently ensures an existing school's initial configuration.
-     * Uses {@code suppliedGatewayToken} if provided; otherwise generates a 256-bit cryptographically
-     * secure gateway token.
+     * Uses {@code suppliedGatewayToken} if provided; otherwise generates a 256-bit
+     * cryptographically secure gateway token.
      */
     @Transactional
     public ProvisioningResult provisionSchool(
@@ -165,8 +165,7 @@ public class TenantProvisioningService {
                             : generateSecureGatewayToken();
             byte[] digest = SchoolGatewayCredential.computeDigest(rawToken);
             if (credentialRepository.findByTokenDigest(digest).isPresent()) {
-                throw new DomainException(
-                        HttpStatus.CONFLICT, "gateway_token_already_registered");
+                throw new DomainException(HttpStatus.CONFLICT, "gateway_token_already_registered");
             }
             label = "gateway-token-" + normalizedSlug + "-" + System.currentTimeMillis();
 

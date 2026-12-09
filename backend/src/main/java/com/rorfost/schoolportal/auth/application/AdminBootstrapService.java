@@ -24,7 +24,8 @@ import java.util.regex.Pattern;
 public class AdminBootstrapService implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminBootstrapService.class);
-    private static final Pattern SLUG_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$");
+    private static final Pattern SLUG_PATTERN =
+            Pattern.compile("^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$");
 
     private final AdminBootstrapProperties properties;
     private final AdminUserRepository adminUserRepository;
@@ -89,8 +90,7 @@ public class AdminBootstrapService implements ApplicationRunner {
                     properties.initialEmail(),
                     properties.initialPassword(),
                     properties.gatewayToken());
-            logger.info(
-                    "Initial school provisioning verified for school slug={}", normalizedSlug);
+            logger.info("Initial school provisioning verified for school slug={}", normalizedSlug);
             return;
         }
 

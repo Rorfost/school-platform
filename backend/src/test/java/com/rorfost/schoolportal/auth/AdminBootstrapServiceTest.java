@@ -14,11 +14,10 @@ import com.rorfost.schoolportal.school.repository.AdminUserRepository;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -80,7 +79,8 @@ class AdminBootstrapServiceTest {
         PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
         com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
                 Mockito.mock(
-                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService
+                                .class);
 
         AdminBootstrapProperties properties =
                 new AdminBootstrapProperties(
@@ -118,7 +118,8 @@ class AdminBootstrapServiceTest {
         PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
         com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
                 Mockito.mock(
-                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService
+                                .class);
 
         AdminBootstrapProperties properties =
                 new AdminBootstrapProperties(
@@ -150,7 +151,8 @@ class AdminBootstrapServiceTest {
         PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
         com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
                 Mockito.mock(
-                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService
+                                .class);
 
         AdminBootstrapProperties properties =
                 new AdminBootstrapProperties(
