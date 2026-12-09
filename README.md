@@ -1,87 +1,160 @@
 # Rorfost School Platform
 
-A reusable, Gujarati-first school platform with a focused principal-admin panel and public portal for primary and secondary schools. It is intentionally structured as a secure modular monolith, not a heavyweight ERP.
+A reusable, Gujarati-first school portal and focused principal administration panel for primary and secondary schools. Intentionally built as a secure, multi-tenant modular monolith rather than a heavyweight ERP.
 
-- **Product:** Rorfost School Platform (reusable multi-tenant codebase)
-- **Reference Deployment (As-Is):** Dhadhana Primary School Portal (https://portal.dhadhana-school.workers.dev)
+- **Product:** Rorfost School Platform (`v1.0.0`)
+- **Reference School:** Dhadhana Primary School (`dhadhana-school-pages`)
 
-## Platform Architecture: As-Is vs. Target
+---
 
-### Current State (As-Is)
-- Single-school production deployment.
-- Frontend: Single Cloudflare Worker serving the SPA and proxying `/api/*`.
-- Backend: Java 21 / Spring Boot 4.x modular monolith on Render Free.
-- Database: Aiven PostgreSQL with Spring Session JDBC.
-- Media: ImageKit single namespace.
-- Tenant context: Controllers resolve the first active school in the database (`findFirstByIsActiveTrueOrderByCreatedAtAsc`).
+## Architecture Overview
 
-### Target State (Implemented Locally on `feat/multi-tenancy`; Deployment Pending)
-- Multi-school shared platform serving 3+ schools on unified infrastructure.
-- Frontend: Distinct Cloudflare Workers per school (`school-a`, `school-b`, `school-c`), each injecting a cryptographic `PORTAL_GATEWAY_TOKEN` secret to proxy `/api/*` to the backend.
-- Backend: Single shared Spring Boot instance on Render Free enforcing request-scoped `TenantContext` via a gateway authentication filter.
-- Database: Shared Neon PostgreSQL database with strict `school_id` isolation across all domain queries and mutations.
-- Media: ImageKit with school-specific path namespaces (`schools/<school-uuid>/...`).
-- Feature Flags: School-level feature enablement via database registry and UI gating.
-- Detailed rollout runbook: [Multi-Tenant Rollout Runbook](docs/operations/TENANT_ROLLOUT.md).
+Each school receives its own isolated **Cloudflare Pages** deployment (`frontend/`) with a **Pages Functions** API gateway (`frontend/functions/api/[[catchall]].ts`). All school portals share a single **Spring Boot** backend on **Render** and a single **Neon PostgreSQL** database with strict `school_id` row-level isolation.
 
-## Features
+```mermaid
+flowchart LR
+    Browser["Browser (Student / Public / Principal)"]
+    Pages["Cloudflare Pages\n(Static SPA + Pages Functions)"]
+    Render["Render Web Service\n(Spring Boot 4 / Java 21)"]
+    Neon["Neon PostgreSQL\n(Flyway V1–V30)"]
+    ImageKit["ImageKit\n(School-Scoped Media)"]
+    Turnstile["Cloudflare Turnstile\n(Siteverify)"]
+
+    Browser -->|"HTTPS (Same-Origin /api/*)"| Pages
+    Pages -->|"HTTPS + X-Portal-Gateway-Token\n+ X-Portal-Client-IP"| Render
+    Render -->|"JDBC (SSL)"| Neon
+    Render -->|"Media Upload / Delete"| ImageKit
+    Render -->|"Token Verification"| Turnstile
+```
+
+### Multi-Tenancy & Isolation Model
+
+- **Gateway Authentication:** Each Cloudflare Pages deployment holds an encrypted `PORTAL_GATEWAY_TOKEN` runtime secret. The Pages Function strips client-supplied forwarding/tenant headers and injects `X-Portal-Gateway-Token`.
+- **Verified Tenant Context:** The backend `GatewayCredentialAuthenticationFilter` hashes the token with SHA-256, validates it against `school_gateway_credentials`, and binds an immutable `TenantContext` (`schoolId`, `schoolSlug`) for the request.
+- **Session-Tenant Binding:** Principal sessions (`spring-session-jdbc`) are bound to `PrincipalSession.schoolId == TenantContext.schoolId` via `AdminSessionTenantBindingFilter`.
+- **Database & Media Isolation:** All domain queries, mutations, and ImageKit object keys (`schools/<school-uuid>/...`) are strictly scoped by `school_id`.
+- **Feature Flags:** Per-school feature toggles (`school_features`) are enforced server-side by `FeatureAccessPolicy`.
+
+---
+
+## Key Capabilities
 
 ### Public Portal
-- Gujarati-first, mobile-friendly school information, principal profile, notices, photo gallery, downloads, and contact details.
-- Student Corner: Published study materials, notices, downloads, and client-side School Tools.
-- Examination Results: Individual student result lookup with privacy controls, Gujarati marksheet display, and single-page A4 print optimization.
-- Controlled backend REST API serving only published content.
+- Gujarati-first, mobile-friendly school profile, principal's desk, notices, photo gallery, downloads, and contact page.
+- **Student Corner:** Published study materials, notices, downloads, and client-side School Tools.
+- **Examination Results:** Public exam result lookup protected by Cloudflare Turnstile (`exam_result_lookup`), `Cache-Control: no-store`, and single-page A4 print layout.
 
-### Principal Admin Panel
-- Secure principal session authentication, CSRF protection, password lifecycle, and audit logging.
+### Principal Administration Panel
+- Session-based authentication (`SESSION` cookie), CSRF protection (`X-XSRF-TOKEN`), login rate limiting, Turnstile verification (`admin_login`), and mandatory initial password change.
 - School settings and principal profile management.
-- Academic configuration: Academic years, standards, subjects, and standard-subject mapping.
-- Results & Marks: Assessment setup and marksheet management with draft/publish lifecycle states.
-- Content Management: Study materials, notices, photo gallery with album-level publication and cover selection, and official downloads.
+- Academic configuration: academic years, standards, classes, subjects, and standard-subject mappings.
+- Results & marks: Excel workbook import and draft/publish lifecycle management.
+- Content management: notices, study materials, downloads, and gallery albums/images with cover selection and reordering.
+
+---
 
 ## Technology Stack
 
-- **Frontend:** React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form, Zod, Tailwind CSS, Lucide icons.
-- **Backend:** Java 21, Spring Boot 4.x, Maven, Spring Security, Spring Session JDBC, Spring Data JPA, Flyway, PostgreSQL, ImageKit Java SDK, Actuator.
-- **Infrastructure & Hosting:** Cloudflare Workers, Render Free, Neon PostgreSQL (target) / Aiven (as-is), ImageKit.
+- **Frontend:** React 19, TypeScript, Vite 8, React Router 7, TanStack Query, React Hook Form, Zod, Tailwind CSS 4, Lucide icons.
+- **Edge Gateway:** Cloudflare Pages & Cloudflare Pages Functions (`wrangler`).
+- **Backend:** Java 21, Spring Boot 4.0.3, Maven, Spring Security, Spring Session JDBC, Spring Data JPA, Flyway, Apache POI, ImageKit Java SDK, Spring Boot Actuator.
+- **Database:** PostgreSQL 16 (Neon in production; Docker Compose locally).
+- **Bot Protection:** Cloudflare Turnstile.
+
+---
 
 ## Repository Structure
 
 ```text
-frontend/       React/Vite SPA and Cloudflare Worker proxy
-backend/        Spring Boot modular monolith
-docs/           Product, architecture, engineering, data, planning, and operations docs
-.github/        Continuous integration, Dependabot, and issue/PR templates
+frontend/       React/Vite SPA and Cloudflare Pages Functions (/api/* proxy & edge cache)
+backend/        Spring Boot modular monolith and Flyway migrations (V1–V30)
+docs/           Product, architecture, engineering, data, and operations documentation
+scripts/        Performance budget and verification scripts
+.github/        CI pipeline, manual deployment workflows, and issue/PR templates
 ```
+
+---
 
 ## Local Development
 
-Prerequisites: Node 24+, Java 21, Maven 3.9+, Docker.
+**Prerequisites:** Node.js `>=24.21.0`, Java 21, Maven 3.9+, Docker.
 
-1. Start local PostgreSQL: `docker compose up -d`
-2. Start frontend dev server: `cd frontend && npm install && npm run dev`
-3. Start backend: `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local`
+1. **Start local PostgreSQL:**
+   ```bash
+   docker compose up -d
+   ```
+2. **Configure environment variables:**
+   - Copy `frontend/.env.example` to `frontend/.env.local` and `frontend/.dev.vars.example` to `frontend/.dev.vars` (optional for Pages dev).
+   - See [`docs/operations/ENVIRONMENT_VARIABLES.md`](docs/operations/ENVIRONMENT_VARIABLES.md) and [`docs/operations/LOCAL_DEVELOPMENT.md`](docs/operations/LOCAL_DEVELOPMENT.md).
+3. **Start the backend:**
+   ```bash
+   cd backend
+   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+4. **Start the frontend:**
+   ```bash
+   cd frontend
+   npm ci
+   npm run dev
+   ```
 
-Copy `.env.example` files to `.env.local` / local environment. Never put secrets in `VITE_*` variables as they are bundled into public browser assets.
+---
 
-See [Local Development Guide](docs/operations/LOCAL_DEVELOPMENT.md) for full commands and options.
+## Test & Build Commands
+
+### Backend (`backend/`)
+```bash
+# Unit tests (no Docker required)
+mvn -B test "-Dtest=!*IntegrationTest" "-Dspotless.check.skip=true"
+
+# Full verification including Testcontainers integration tests (requires Docker)
+mvn -B verify
+```
+
+### Frontend (`frontend/`)
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+node ../scripts/perf/verify_build_budget.js
+```
+
+---
+
+## Production Deployment & School Onboarding
+
+Production deployments are owner-controlled via Cloudflare Pages Git integration (or manual `workflow_dispatch` in `.github/workflows/deploy-frontend.yml` and `.github/workflows/deploy-backend.yml`).
+
+- **Initial Production Setup:** [`docs/operations/PAGES_DEPLOYMENT_GUIDE.md`](docs/operations/PAGES_DEPLOYMENT_GUIDE.md)
+- **Fresh Deployment Runbook:** [`docs/operations/FRESH_DEPLOYMENT_RUNBOOK.md`](docs/operations/FRESH_DEPLOYMENT_RUNBOOK.md)
+- **Environment Variables:** [`docs/operations/ENVIRONMENT_VARIABLES.md`](docs/operations/ENVIRONMENT_VARIABLES.md)
+- **Onboarding Additional Schools:** [`docs/operations/TENANT_ROLLOUT.md`](docs/operations/TENANT_ROLLOUT.md)
+
+---
+
+## Known Limitations
+
+- **Cloudflare Edge Rate Limiting:** Currently disabled in `frontend/wrangler.toml` (no `[[ratelimits]]` bindings). Backend login rate limiting protects `/api/v1/admin/auth/login`; Cloudflare Turnstile protects public exam result lookups.
+- **Public Result Lookup:** Public exam result lookup does not require a student PIN or account; Turnstile provides anti-bot protection rather than student-level authorization.
+- **Free-Tier Hosting:** Render Free and Neon Free tiers have cold-start and connection-pool limits; no SLA or concurrency guarantee is implied without load-test evidence.
+
+---
 
 ## Documentation Index
 
-- **Product:** [PRD](docs/product/PRD.md), [Requirements](docs/product/REQUIREMENTS.md), [Stakeholders](docs/product/STAKEHOLDERS.md), [Roadmap](docs/planning/ROADMAP.md)
-- **Architecture:** [Architecture Overview](docs/architecture/ARCHITECTURE.md), [Flows](docs/architecture/FLOW.md), [Decisions (ADRs)](docs/architecture/DECISIONS.md)
-- **Engineering:** [Code Rules](docs/engineering/CODE_RULES.md), [Security & Privacy](docs/engineering/SECURITY.md), [Config](docs/engineering/CONFIG.md), [Testing](docs/engineering/TESTING.md), [API Guidelines](docs/engineering/API_GUIDELINES.md)
-- **Data:** [Database Architecture](docs/data/DATABASE.md), [Result Import Contract](docs/data/RESULT_IMPORT.md), [Exam Result Flow](docs/EXAM_RESULT_SYSTEM_FLOW.md)
-- **Operations:** [Deployment Guide](docs/operations/DEPLOYMENT.md), [Tenant Rollout Checklist](docs/operations/TENANT_ROLLOUT.md), [Backup & Recovery](docs/operations/BACKUP_RECOVERY.md), [Local Development](docs/operations/LOCAL_DEVELOPMENT.md), [Operations Runbook](docs/operations/RUNBOOK.md)
+- **Release:** [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Operations:** [`PAGES_DEPLOYMENT_GUIDE.md`](docs/operations/PAGES_DEPLOYMENT_GUIDE.md), [`ENVIRONMENT_VARIABLES.md`](docs/operations/ENVIRONMENT_VARIABLES.md), [`BACKUP_RECOVERY.md`](docs/operations/BACKUP_RECOVERY.md), [`GATEWAY_CREDENTIALS.md`](docs/operations/GATEWAY_CREDENTIALS.md)
+- **Engineering:** [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md), [`DATABASE.md`](docs/data/DATABASE.md), [`CODE_RULES.md`](docs/engineering/CODE_RULES.md), [`TESTING.md`](docs/engineering/TESTING.md)
 
-## Security and Privacy
+---
 
-Do not commit credentials, real student records, examination PINs, result workbooks, database dumps, or confidential institutional documents. See [SECURITY.md](SECURITY.md) for vulnerability disclosure and safety protocols.
+## Security & Privacy
 
-## Contributing
-
-Read [AGENT.md](AGENT.md), [CODE_RULES.md](docs/engineering/CODE_RULES.md), and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. Repository protection requires clean pull requests, green CI checks, and zero direct pushes to `main`.
+Never commit passwords, API tokens, private keys, session cookies, database credentials, or real student PII. Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
 
 ## License & Copyright
 
-This repository is publicly accessible for reference and inspection but is not open source. Copyright (c) 2026 Raj Patel and other identified contributors. All rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+This repository is publicly accessible for inspection and reference, **not** open source.
+Copyright (c) 2026 Raj Patel and other identified contributors. All rights reserved. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
