@@ -48,7 +48,7 @@ public class AdminAuthenticationService {
         this.clock = clock;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public PrincipalSession authenticate(UUID schoolId, String email, String password) {
         if (schoolId == null) {
             throw new AuthenticationFailedException();

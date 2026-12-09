@@ -71,6 +71,15 @@ class TenantProvisioningServiceTest {
                             }
                             return s;
                         });
+        when(schoolRepository.saveAndFlush(any(School.class)))
+                .thenAnswer(
+                        inv -> {
+                            School s = inv.getArgument(0);
+                            if (s.getId() == null) {
+                                ReflectionTestUtils.setField(s, "id", UUID.randomUUID());
+                            }
+                            return s;
+                        });
         when(schoolDomainRepository.save(any(SchoolDomain.class)))
                 .thenAnswer(
                         inv -> {
@@ -111,7 +120,7 @@ class TenantProvisioningServiceTest {
         assertThat(result.isNewSchool()).isTrue();
 
         // Verify school saved
-        verify(schoolRepository).save(any(School.class));
+        verify(schoolRepository).saveAndFlush(any(School.class));
         // Verify domain saved
         verify(schoolDomainRepository).save(any(SchoolDomain.class));
         // Verify principal profile saved
