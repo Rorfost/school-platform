@@ -41,6 +41,7 @@ All variable names are verified against `backend/src/main/resources/application.
 | `APP_METRICS_SLOW_REQUEST_LOGGING_ENABLED` | No | Config | Runtime | `false` | Logs requests exceeding `APP_METRICS_SLOW_REQUEST_THRESHOLD`. |
 | `APP_METRICS_SLOW_REQUEST_THRESHOLD` | No | Config | Runtime | `2000ms` | Threshold for slow-request diagnostic logging. |
 | `APP_METRICS_SLOW_REQUEST_SAMPLE_RATE` | No | Config | Runtime | `0.1` | Sampling rate for slow-request logging. |
+| `FRONTEND_URL` | No | Config | Runtime | `""` | Legacy property in `application.yml` (`app.frontend-url`); currently unused in Java code (CORS uses `CORS_ALLOWED_ORIGINS`). |
 
 ### One-Time Admin Bootstrap Variables (Render)
 
@@ -60,6 +61,8 @@ All `VITE_*` variables are **public** and baked into the static bundle at build 
 
 | Variable | Required | Classification | Phase | Example | Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | No | Public | Build | `""` (prod) / `http://localhost:8080` (local) | Optional API base URL override for local dev; leave empty in production for same-origin `/api/*` proxying via Pages Functions. |
+| `VITE_UPLOAD_BASE_URL` | No | Public | Build | `""` | Optional upload base URL override (defaults to `VITE_API_BASE_URL`). |
 | `VITE_SCHOOL_NAME` | Yes | Public | Build | `શ્રી ઢાંઢણા પ્રાથમિક શાળા` | School display name injected into `index.html` and UI. |
 | `VITE_SCHOOL_LOGO` | Yes | Public | Build | `/school-logo.jpeg` | School logo URL/path injected into `index.html` and UI. |
 | `VITE_ASSET_BASE_URL` | No | Public | Build | `https://ik.imagekit.io/dhadhana` | Base URL for static/media assets. |
@@ -69,7 +72,7 @@ All `VITE_*` variables are **public** and baked into the static bundle at build 
 
 ## 3. Cloudflare Pages Functions Runtime Variables & Secrets
 
-Configured in Cloudflare Pages (`Settings -> Environment variables`) or `frontend/wrangler.toml`:
+Configured in Cloudflare Pages (`Settings -> Environment variables`) or `frontend/wrangler.toml` (note: `BACKEND_ORIGIN` is `""` by default in `wrangler.toml` and must be set in the Cloudflare Pages dashboard or `wrangler.toml` before deployment):
 
 | Variable | Required | Classification | Phase | Example | Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- |
