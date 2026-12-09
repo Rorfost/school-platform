@@ -2,6 +2,7 @@
 # This file configures the Pages project.
 # Secrets (PORTAL_GATEWAY_TOKEN) must be added via `wrangler pages secret put`.
 
+name = "rorfost-school-platform-frontend"
 pages_build_output_dir = "dist"
 
 # Gateway token is an encrypted runtime secret — set via:
