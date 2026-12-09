@@ -76,6 +76,9 @@ app:
         initial-email: ${ADMIN_INITIAL_EMAIL:}
         initial-password: ${ADMIN_INITIAL_PASSWORD:}
         school-slug: ${ADMIN_INITIAL_SCHOOL_SLUG:}
+        school-name: ${INITIAL_SCHOOL_NAME:}
+        school-hostname: ${INITIAL_SCHOOL_HOSTNAME:}
+        gateway-token: ${PORTAL_GATEWAY_TOKEN:}
     security:
         login-max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
         login-attempt-window: ${LOGIN_ATTEMPT_WINDOW:10m}

@@ -78,6 +78,23 @@ public class TenantProvisioningService {
             String allowedHostname,
             String principalEmail,
             String initialPassword) {
+        return provisionSchool(
+                slug, displayName, allowedHostname, principalEmail, initialPassword, null);
+    }
+
+    /**
+     * Provisions a new school or idempotently ensures an existing school's initial configuration.
+     * Uses {@code suppliedGatewayToken} if provided; otherwise generates a 256-bit cryptographically
+     * secure gateway token.
+     */
+    @Transactional
+    public ProvisioningResult provisionSchool(
+            String slug,
+            String displayName,
+            String allowedHostname,
+            String principalEmail,
+            String initialPassword,
+            String suppliedGatewayToken) {
         Objects.requireNonNull(slug, "slug must not be null");
         Objects.requireNonNull(displayName, "displayName must not be null");
         Objects.requireNonNull(principalEmail, "principalEmail must not be null");
@@ -142,8 +159,15 @@ public class TenantProvisioningService {
         UUID credentialId;
 
         if (activeCredentials.isEmpty()) {
-            rawToken = generateSecureGatewayToken();
+            rawToken =
+                    (suppliedGatewayToken != null && !suppliedGatewayToken.isBlank())
+                            ? suppliedGatewayToken.strip()
+                            : generateSecureGatewayToken();
             byte[] digest = SchoolGatewayCredential.computeDigest(rawToken);
+            if (credentialRepository.findByTokenDigest(digest).isPresent()) {
+                throw new DomainException(
+                        HttpStatus.CONFLICT, "gateway_token_already_registered");
+            }
             label = "gateway-token-" + normalizedSlug + "-" + System.currentTimeMillis();
 
             SchoolGatewayCredential credential =

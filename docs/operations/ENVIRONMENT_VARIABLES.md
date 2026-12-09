@@ -43,15 +43,18 @@ All variable names are verified against `backend/src/main/resources/application.
 | `APP_METRICS_SLOW_REQUEST_SAMPLE_RATE` | No | Config | Runtime | `0.1` | Sampling rate for slow-request logging. |
 | `FRONTEND_URL` | No | Config | Runtime | `""` | Legacy property in `application.yml` (`app.frontend-url`); currently unused in Java code (CORS uses `CORS_ALLOWED_ORIGINS`). |
 
-### One-Time Admin Bootstrap Variables (Render)
+### One-Time Admin & Initial School Bootstrap Variables (Render)
 
-Remove these three variables immediately after the initial principal account is created and verified:
+When all 6 variables are set on an empty database, `AdminBootstrapService` automatically creates the initial school, principal profile, primary domain, admin user, and SHA-256 gateway credential digest on startup. Remove these variables after initial provisioning is complete:
 
 | Variable | Required | Classification | Phase | Default | Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ADMIN_INITIAL_EMAIL` | One-time | Server Secret | Runtime | `""` | Initial principal email for `AdminBootstrapService`. |
 | `ADMIN_INITIAL_PASSWORD` | One-time | Server Secret | Runtime | `""` | Initial principal password (BCrypt-hashed; `mustChangePassword=true`). |
-| `ADMIN_INITIAL_SCHOOL_SLUG` | One-time | Config | Runtime | `""` | Target school slug (school must already exist in DB). |
+| `ADMIN_INITIAL_SCHOOL_SLUG` | One-time | Config | Runtime | `""` | Target school slug (e.g. `dhadhana`). |
+| `INITIAL_SCHOOL_NAME` | One-time | Config | Runtime | `""` | Display name for auto-created initial school. |
+| `INITIAL_SCHOOL_HOSTNAME` | One-time | Config | Runtime | `""` | Primary hostname without scheme (e.g. `dhadhana-school-pages.pages.dev`). |
+| `PORTAL_GATEWAY_TOKEN` | One-time (Render) | **Server Secret** | Runtime | `""` | 64-char hex token whose SHA-256 digest is registered in `school_gateway_credentials`. |
 
 ---
 

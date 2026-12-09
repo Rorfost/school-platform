@@ -14,6 +14,8 @@ import com.rorfost.schoolportal.school.repository.AdminUserRepository;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -69,5 +71,107 @@ class AdminBootstrapServiceTest {
         service.initialize();
 
         verify(adminUserRepository, never()).save(any());
+    }
+
+    @Test
+    void initialize_whenFullProvisioningConfigured_shouldDelegateWithSuppliedGatewayToken() {
+        AdminUserRepository adminUserRepository = Mockito.mock(AdminUserRepository.class);
+        SchoolRepository schoolRepository = Mockito.mock(SchoolRepository.class);
+        PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
+                Mockito.mock(
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+
+        AdminBootstrapProperties properties =
+                new AdminBootstrapProperties(
+                        "principal@example.test",
+                        "InitialPassword12",
+                        "dhadhana",
+                        "Dhadhana Primary School",
+                        "dhadhana-school-pages.pages.dev",
+                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+
+        AdminBootstrapService service =
+                new AdminBootstrapService(
+                        properties,
+                        adminUserRepository,
+                        schoolRepository,
+                        passwordEncoder,
+                        provisioningService);
+
+        service.initialize();
+
+        verify(provisioningService)
+                .provisionSchool(
+                        "dhadhana",
+                        "Dhadhana Primary School",
+                        "dhadhana-school-pages.pages.dev",
+                        "principal@example.test",
+                        "InitialPassword12",
+                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+    }
+
+    @Test
+    void initialize_whenPartialFullProvisioningConfigured_shouldFailStartup() {
+        AdminUserRepository adminUserRepository = Mockito.mock(AdminUserRepository.class);
+        SchoolRepository schoolRepository = Mockito.mock(SchoolRepository.class);
+        PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
+                Mockito.mock(
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+
+        AdminBootstrapProperties properties =
+                new AdminBootstrapProperties(
+                        "principal@example.test",
+                        "InitialPassword12",
+                        "dhadhana",
+                        "Dhadhana Primary School",
+                        null,
+                        null);
+
+        AdminBootstrapService service =
+                new AdminBootstrapService(
+                        properties,
+                        adminUserRepository,
+                        schoolRepository,
+                        passwordEncoder,
+                        provisioningService);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(service::initialize)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Incomplete initial school provisioning configuration");
+        Mockito.verifyNoInteractions(provisioningService);
+    }
+
+    @Test
+    void initialize_whenInvalidSlug_shouldFailStartup() {
+        AdminUserRepository adminUserRepository = Mockito.mock(AdminUserRepository.class);
+        SchoolRepository schoolRepository = Mockito.mock(SchoolRepository.class);
+        PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        com.rorfost.schoolportal.tenant.application.TenantProvisioningService provisioningService =
+                Mockito.mock(
+                        com.rorfost.schoolportal.tenant.application.TenantProvisioningService.class);
+
+        AdminBootstrapProperties properties =
+                new AdminBootstrapProperties(
+                        "principal@example.test",
+                        "InitialPassword12",
+                        "INVALID SLUG!",
+                        "Dhadhana Primary School",
+                        "dhadhana-school-pages.pages.dev",
+                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+
+        AdminBootstrapService service =
+                new AdminBootstrapService(
+                        properties,
+                        adminUserRepository,
+                        schoolRepository,
+                        passwordEncoder,
+                        provisioningService);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(service::initialize)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Invalid ADMIN_INITIAL_SCHOOL_SLUG");
+        Mockito.verifyNoInteractions(provisioningService);
     }
 }
