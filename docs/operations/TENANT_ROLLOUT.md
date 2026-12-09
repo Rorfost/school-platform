@@ -1,21 +1,15 @@
-# Multi-Tenant Rollout Plan and Checklist
+# Multi-Tenant Onboarding & Rollout Checklist
 
-This runbook outlines the planned 30-sprint migration from a single-school portal to the multi-tenant **Rorfost School Platform**.
+This runbook outlines the operational checklist for onboarding new schools onto the multi-tenant **Rorfost School Platform** (Cloudflare Pages + Render + Neon PostgreSQL).
 
-## Rollout Sequence & Stages
+## New-School Onboarding Sequence
 
-| Stage | Sprints | Focus Area | Mandatory Gate |
-|---|---|---|---|
-| **1. Structure & Baseline** | 01–02 | Package boundaries, generic platform docs, reproducible baseline tests | Render and Cloudflare auto-deploy frozen |
-| **2. Secure Routing** | 03–05 | Tenant credential schema, Cloudflare Worker gateway token, Render filter | Cross-tenant forged header tests pass |
-| **3. Public Isolation** | 06–10 | Isolation of school info, content, academic, exam results, and visits | Multi-tenant test fixtures return distinct data |
-| **4. Principal Isolation** | 11–14 | School-scoped login, session binding, CRUD/media/audit isolation | Principal of School A cannot access or mutate School B |
-| **5. Onboarding & Flags**| 15–18 | Operator provisioning runbook, feature flag schema, API & React gates | Disabled features blocked at backend & UI |
-| **6. Frontend & Storage**| 19–21 | Dynamic branding defaults, per-school Cloudflare Workers, ImageKit paths | School 1 portal visually and functionally unchanged |
-| **7. Migration Planning** | 22–23 | Neon DB preparation, Aiven→Neon dry run, parity validation | Verified dump/restore without PII leakage |
-| **8. Assurance** | 24–27 | Negative tenant suite, resource validation, staging 3-school E2E | Manual release CI verified; owner sign-off |
-| **9. Production Cutover**| 28–29 | Maintenance window, frozen data cutover to Neon, School 2/3 onboarding | Human authorization, rollback ready |
-| **10. Final Audit** | 30 | Dead code cleanup, secret rotation, production security audit | Formal production release acceptance |
+| Stage | Focus Area | Mandatory Gate |
+|---|---|---|
+| **1. Provision Tenant** | Run `TenantProvisioningService` (`provisioning` profile) to create school, domain mapping, initial principal, and `PORTAL_GATEWAY_TOKEN` | Gateway token SHA-256 digest stored; plaintext saved securely |
+| **2. Configure Pages** | Create Cloudflare Pages project, set `VITE_*` build vars, `BACKEND_ORIGIN`, `SCHOOL_SLUG`, and encrypted `PORTAL_GATEWAY_TOKEN` secret | `npm run build` & Pages Functions deploy succeed |
+| **3. Configure Turnstile & CORS** | Add Pages hostname to Turnstile widget, `TURNSTILE_EXPECTED_HOSTNAMES`, and `CORS_ALLOWED_ORIGINS` on Render | Public result lookup and admin login pass Turnstile verification |
+| **4. Smoke & Isolation Check** | Verify public portal, principal login, password change, and cross-tenant isolation | School A cannot access School B data |
 
 ## Mandatory Human Gates
 

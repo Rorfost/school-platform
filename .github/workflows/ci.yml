@@ -9,10 +9,15 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
 jobs:
     frontend:
         name: Frontend-CI
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         defaults:
             run:
                 working-directory: frontend
@@ -29,12 +34,15 @@ jobs:
             - run: npm run typecheck
             - run: npm run test
             - run: npm run build
+            - name: Verify Cloudflare Pages Functions compilation
+              run: npx wrangler pages functions build --outfile=/tmp/pages-worker.js && rm -f /tmp/pages-worker.js
             - name: Verify build asset performance budget
               run: node ../scripts/perf/verify_build_budget.js
 
     backend:
         name: Backend-CI
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         defaults:
             run:
                 working-directory: backend
@@ -50,6 +58,7 @@ jobs:
     infrastructure:
         name: Infra-CI
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         steps:
             - uses: actions/checkout@v4
             - run: docker compose config --quiet
@@ -57,6 +66,7 @@ jobs:
     secret-hygiene:
         name: Secret-Hygiene-Check
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         steps:
             - uses: actions/checkout@v4
             - name: Verify no committed raw secrets or token strings

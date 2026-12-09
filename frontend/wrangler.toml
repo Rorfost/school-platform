@@ -1,12 +1,10 @@
 # Cloudflare Pages project configuration.
-# This file configures the Pages project (`dhadhana-school-pages`).
+# This file configures the Pages project.
 # Secrets (PORTAL_GATEWAY_TOKEN) must be added via `wrangler pages secret put`.
-name = "dhadhanaschool"
+
 pages_build_output_dir = "dist"
-compatibility_date = "2026-09-16"
 
 # Gateway token is an encrypted runtime secret — set via:
-# wrangler pages secret put PORTAL_GATEWAY_TOKEN --project-name=dhadhana-school-pages
 
 # Runtime variables (non-secret)
 [vars]
