@@ -158,6 +158,19 @@ public class AdminAuthenticationController {
         return PrincipalAccountResponse.from(updatedPrincipal);
     }
 
+    @PutMapping("/email")
+    public PrincipalAccountResponse changeEmail(
+            @Valid @RequestBody EmailChangeRequest request,
+            Authentication authentication,
+            HttpServletRequest servletRequest) {
+        PrincipalSession currentPrincipal = (PrincipalSession) authentication.getPrincipal();
+        PrincipalSession updatedPrincipal =
+                authenticationService.changeEmail(
+                        currentPrincipal, request.currentPassword(), request.newEmail());
+        saveAuthentication(servletRequest, updatedPrincipal);
+        return PrincipalAccountResponse.from(updatedPrincipal);
+    }
+
     private void saveAuthentication(HttpServletRequest request, PrincipalSession principal) {
         HttpSession session = request.getSession(true);
         request.changeSessionId();

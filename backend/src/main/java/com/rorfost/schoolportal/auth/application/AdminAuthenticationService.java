@@ -3,11 +3,13 @@ package com.rorfost.schoolportal.auth.application;
 import com.rorfost.schoolportal.audit.domain.AuditAction;
 import com.rorfost.schoolportal.audit.service.AuditLogService;
 import com.rorfost.schoolportal.auth.domain.PrincipalSession;
+import com.rorfost.schoolportal.common.exception.DomainException;
 import com.rorfost.schoolportal.school.domain.AdminUser;
 import com.rorfost.schoolportal.school.repository.AdminUserRepository;
 
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,6 +95,39 @@ public class AdminAuthenticationService {
                 user.getSchoolId(),
                 user.getId(),
                 AuditAction.PASSWORD_CHANGED,
+                "ADMIN_USER",
+                user.getId(),
+                MDC.get("requestId"));
+        return toSession(user);
+    }
+
+    @Transactional
+    public PrincipalSession changeEmail(
+            PrincipalSession principal, String currentPassword, String newEmail) {
+        AdminUser user =
+                adminUserRepository
+                        .findById(principal.adminUserId())
+                        .filter(AdminUser::isActive)
+                        .orElseThrow(AuthenticationFailedException::new);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new DomainException(HttpStatus.BAD_REQUEST, "invalid_current_password");
+        }
+
+        String normalizedNewEmail = normalizeEmail(newEmail);
+        if (normalizedNewEmail.equals(user.getEmail())) {
+            throw new DomainException(HttpStatus.BAD_REQUEST, "email_unchanged");
+        }
+        if (adminUserRepository
+                .findBySchoolIdAndEmail(user.getSchoolId(), normalizedNewEmail)
+                .isPresent()) {
+            throw new DomainException(HttpStatus.CONFLICT, "email_already_in_use");
+        }
+
+        user.changeEmail(normalizedNewEmail);
+        auditLogService.record(
+                user.getSchoolId(),
+                user.getId(),
+                AuditAction.EMAIL_CHANGED,
                 "ADMIN_USER",
                 user.getId(),
                 MDC.get("requestId"));

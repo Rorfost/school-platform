@@ -69,4 +69,8 @@ public class AdminUser extends AuditableUuidEntity {
         passwordHash = newPasswordHash;
         mustChangePassword = false;
     }
+
+    public void changeEmail(String newEmail) {
+        email = newEmail;
+    }
 }

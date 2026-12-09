@@ -277,6 +277,11 @@ export interface PasswordChangeRequest {
     newPassword: string;
 }
 
+export interface EmailChangeRequest {
+    currentPassword: string;
+    newEmail: string;
+}
+
 export interface PrincipalAccountResponse {
     id: string;
     email: string;

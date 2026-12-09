@@ -206,4 +206,33 @@ class AdminAuthenticationControllerTest {
         assertThat(response.role()).isEqualTo("PRINCIPAL");
         assertThat(response.mustChangePassword()).isFalse();
     }
+
+    @Test
+    void changeEmail_shouldUpdateSessionAndReturnUpdatedPrincipal() {
+        PrincipalSession updatedPrincipal =
+                new PrincipalSession(
+                        adminUserId,
+                        schoolId,
+                        "new-principal@example.com",
+                        AdminRole.PRINCIPAL,
+                        false);
+        Mockito.when(
+                        authenticationService.changeEmail(
+                                principal, "CurrentPass12!", "new-principal@example.com"))
+                .thenReturn(updatedPrincipal);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(new MockHttpSession());
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(principal, null, principal.authorities());
+
+        PrincipalAccountResponse response =
+                controller.changeEmail(
+                        new EmailChangeRequest("CurrentPass12!", "new-principal@example.com"),
+                        auth,
+                        request);
+
+        assertThat(response.email()).isEqualTo("new-principal@example.com");
+        assertThat(response.role()).isEqualTo("PRINCIPAL");
+    }
 }
