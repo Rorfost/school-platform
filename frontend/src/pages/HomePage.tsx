@@ -8,8 +8,8 @@ export function HomePage() {
     const schoolName = school.name || "School Platform";
 
     return (
-        <div className="space-y-6">
-            <Card className="p-6 sm:p-10">
+        <div className="flex min-h-[calc(100vh-15rem)] w-full items-stretch">
+            <Card className="flex w-full items-center justify-center p-6 sm:p-12">
                 <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
                     {school.logoUrl ? (
                         <img
