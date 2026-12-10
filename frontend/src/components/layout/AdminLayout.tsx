@@ -57,12 +57,6 @@ const NAV_GROUPS: NavGroup[] = [
                 icon: GraduationCap,
                 featureKey: "MATERIALS",
             },
-            {
-                to: "/admin/notices",
-                label: "Notices & Circulars",
-                icon: FileText,
-                featureKey: "NOTICES",
-            },
             { to: "/admin/gallery", label: "Photo Gallery", icon: Camera, featureKey: "GALLERY" },
             {
                 to: "/admin/downloads",

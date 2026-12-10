@@ -38,14 +38,6 @@ const HomePage = lazy(() =>
 const MaterialsPage = lazy(() =>
     import("@/pages/MaterialsPage").then(({ MaterialsPage }) => ({ default: MaterialsPage })),
 );
-const NoticeDetailPage = lazy(() =>
-    import("@/pages/NoticeDetailPage").then(({ NoticeDetailPage }) => ({
-        default: NoticeDetailPage,
-    })),
-);
-const NoticesPage = lazy(() =>
-    import("@/pages/NoticesPage").then(({ NoticesPage }) => ({ default: NoticesPage })),
-);
 const PrincipalDeskPage = lazy(() =>
     import("@/pages/PrincipalDeskPage").then(({ PrincipalDeskPage }) => ({
         default: PrincipalDeskPage,
@@ -96,11 +88,6 @@ const AdminGalleryAlbumPage = lazy(() =>
 const AdminMaterialsPage = lazy(() =>
     import("@/pages/admin/AdminMaterialsPage").then(({ AdminMaterialsPage }) => ({
         default: AdminMaterialsPage,
-    })),
-);
-const AdminNoticesPage = lazy(() =>
-    import("@/pages/admin/AdminNoticesPage").then(({ AdminNoticesPage }) => ({
-        default: AdminNoticesPage,
     })),
 );
 const AdminPrincipalProfilePage = lazy(() =>
@@ -154,22 +141,6 @@ const router = createBrowserRouter([
                 ),
             },
             { path: "tools", element: <ToolsPage /> },
-            {
-                path: "notices",
-                element: (
-                    <FeatureRouteGuard featureKey="NOTICES">
-                        <NoticesPage />
-                    </FeatureRouteGuard>
-                ),
-            },
-            {
-                path: "notices/:id",
-                element: (
-                    <FeatureRouteGuard featureKey="NOTICES">
-                        <NoticeDetailPage />
-                    </FeatureRouteGuard>
-                ),
-            },
             {
                 path: "gallery",
                 element: (
@@ -227,14 +198,6 @@ const router = createBrowserRouter([
                         element: (
                             <FeatureRouteGuard featureKey="MATERIALS" fallbackTo="/admin">
                                 <AdminMaterialsPage />
-                            </FeatureRouteGuard>
-                        ),
-                    },
-                    {
-                        path: "notices",
-                        element: (
-                            <FeatureRouteGuard featureKey="NOTICES" fallbackTo="/admin">
-                                <AdminNoticesPage />
                             </FeatureRouteGuard>
                         ),
                     },

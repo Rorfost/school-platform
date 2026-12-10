@@ -33,7 +33,6 @@ const NAV_ITEMS: MobileNavItem[] = [
     { to: "/", label: LABELS.home, icon: Home },
     { to: "/about", label: LABELS.about, icon: Info },
     { to: "/principal", label: LABELS.principalDesk, icon: UserCheck },
-    { to: "/notices", label: LABELS.notices, icon: Newspaper, featureKey: "NOTICES" },
     { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
     { to: "/contact", label: LABELS.contact, icon: Mail },
 ];

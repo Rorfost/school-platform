@@ -6,7 +6,6 @@ import com.rorfost.schoolportal.academic.repository.SubjectRepository;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
 import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.dashboard.api.DashboardSummaryResponse;
 
@@ -22,7 +21,6 @@ public class DashboardService {
     private final StandardRepository standardRepository;
     private final SubjectRepository subjectRepository;
     private final StudyMaterialRepository studyMaterialRepository;
-    private final NoticeRepository noticeRepository;
     private final GalleryAlbumRepository galleryAlbumRepository;
     private final DownloadRepository downloadRepository;
 
@@ -31,14 +29,12 @@ public class DashboardService {
             StandardRepository standardRepository,
             SubjectRepository subjectRepository,
             StudyMaterialRepository studyMaterialRepository,
-            NoticeRepository noticeRepository,
             GalleryAlbumRepository galleryAlbumRepository,
             DownloadRepository downloadRepository) {
         this.studentRepository = studentRepository;
         this.standardRepository = standardRepository;
         this.subjectRepository = subjectRepository;
         this.studyMaterialRepository = studyMaterialRepository;
-        this.noticeRepository = noticeRepository;
         this.galleryAlbumRepository = galleryAlbumRepository;
         this.downloadRepository = downloadRepository;
     }
@@ -50,8 +46,6 @@ public class DashboardService {
         long publishedMaterials =
                 studyMaterialRepository.countBySchoolIdAndStatus(
                         schoolId, PublicationStatus.PUBLISHED);
-        long publishedNotices =
-                noticeRepository.countBySchoolIdAndStatus(schoolId, PublicationStatus.PUBLISHED);
         long publishedGalleryAlbums =
                 galleryAlbumRepository.countBySchoolIdAndStatus(
                         schoolId, PublicationStatus.PUBLISHED);
@@ -62,7 +56,6 @@ public class DashboardService {
                 totalStandards,
                 totalSubjects,
                 publishedMaterials,
-                publishedNotices,
                 publishedGalleryAlbums,
                 totalDownloads);
     }

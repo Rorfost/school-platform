@@ -7,15 +7,8 @@ import {
     GalleryAlbumResponse,
     GalleryImageResponse,
     MaterialResponse,
-    NoticeResponse,
     PageResponse,
 } from "../../api/types";
-
-function fetchPublicNotices(page: number, size: number) {
-    return apiRequest<PageResponse<NoticeResponse>>(
-        `/api/v1/public/notices?page=${page}&size=${size}`,
-    );
-}
 
 function fetchPublicMaterials(page: number, size: number) {
     return apiRequest<PageResponse<MaterialResponse>>(
@@ -33,29 +26,6 @@ function fetchPublicGalleryAlbums(page: number, size: number) {
     return apiRequest<PageResponse<GalleryAlbumResponse>>(
         `/api/v1/public/gallery/albums?page=${page}&size=${size}`,
     );
-}
-
-export function usePublicNotices(page = 0, size = 20) {
-    return useQuery<PageResponse<NoticeResponse>>({
-        queryKey: queryKeys.notices({ page, size }),
-        queryFn: () => fetchPublicNotices(page, size),
-    });
-}
-
-export function usePublicNotice(noticeId: string | undefined) {
-    const queryClient = useQueryClient();
-    const listKey = queryKeys.notices({ page: 0, size: 50 });
-
-    return useQuery<NoticeResponse>({
-        queryKey: queryKeys.notice(noticeId ?? ""),
-        queryFn: () => apiRequest<NoticeResponse>(`/api/v1/public/notices/${noticeId}`),
-        enabled: Boolean(noticeId),
-        initialData: () =>
-            queryClient
-                .getQueryData<PageResponse<NoticeResponse>>(listKey)
-                ?.items.find((notice) => notice.id === noticeId),
-        initialDataUpdatedAt: () => queryClient.getQueryState(listKey)?.dataUpdatedAt,
-    });
 }
 
 export function usePublicGalleryAlbums(page = 0, size = 20) {
@@ -83,12 +53,6 @@ export function prefetchPublicRoute(queryClient: QueryClient, pathname: string) 
     // Prefetch only public list data after an explicit mouse or keyboard navigation intent.
     // Student results, sessions, and admin data must never be prefetched.
     switch (pathname) {
-        case "/notices":
-            void queryClient.prefetchQuery({
-                queryKey: queryKeys.notices({ page: 0, size: 20 }),
-                queryFn: () => fetchPublicNotices(0, 20),
-            });
-            return;
         case "/student/materials":
             void queryClient.prefetchQuery({
                 queryKey: queryKeys.materials({ page: 0, size: 50 }),

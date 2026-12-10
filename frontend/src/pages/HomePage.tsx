@@ -10,7 +10,7 @@ import {
     Newspaper,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { usePublicNotices, usePublicRoutePrefetch } from "@/features/public/usePublicContent";
+import { usePublicRoutePrefetch } from "@/features/public/usePublicContent";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ContentSkeleton, ErrorState, LoadingState } from "@/components/common/StatusPanel";
@@ -35,15 +35,6 @@ interface HomeShortcut {
 export function HomePage() {
     const { isFeatureEnabled } = useFeatureFlags();
     const prefetchRoute = usePublicRoutePrefetch();
-    const isNoticesEnabled = isFeatureEnabled("NOTICES");
-
-    const {
-        data: noticesData,
-        isLoading: isNoticesLoading,
-        error: noticesError,
-        refetch: refetchNotices,
-    } = usePublicNotices(0, 3);
-    const recentNotices = noticesData?.items ?? [];
 
     const studentShortcuts: HomeShortcut[] = [
         {
@@ -155,84 +146,6 @@ export function HomePage() {
                     })}
                 </div>
             </section>
-
-            {/* Notice Board Preview */}
-            {isNoticesEnabled && (
-                <section aria-labelledby="notices-heading">
-                    <div className="flex items-center justify-between gap-2 sm:gap-4 mb-4">
-                        <div className="min-w-0 flex-1">
-                            <h2
-                                id="notices-heading"
-                                className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 truncate"
-                            >
-                                {LABELS.notices}
-                            </h2>
-                            <p className="text-xs sm:text-sm text-slate-600 mt-0.5 truncate">
-                                શાળાની તાજેતરની જાહેરાતો
-                            </p>
-                        </div>
-                        <Link
-                            to="/notices"
-                            className="inline-flex shrink-0 items-center gap-1 text-xs sm:text-sm font-semibold text-brand-900 hover:text-brand-950"
-                        >
-                            <span>તમામ સૂચનાઓ</span>
-                            <ArrowRight size={15} aria-hidden="true" />
-                        </Link>
-                    </div>
-
-                    {isNoticesLoading ? (
-                        <>
-                            <LoadingState
-                                message="સૂચનાઓ લોડ થઈ રહી છે..."
-                                delayedMessage="થોડો સમય લાગી શકે છે."
-                            />
-                            <ContentSkeleton rows={2} />
-                        </>
-                    ) : noticesError ? (
-                        <ErrorState error={noticesError} onRetry={() => refetchNotices()} />
-                    ) : recentNotices.length > 0 ? (
-                        <div className="space-y-3">
-                            {recentNotices.map((notice) => (
-                                <Card key={notice.id} className="p-4 sm:p-5">
-                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                        <div className="flex items-center gap-2.5">
-                                            <FileText
-                                                className="text-blue-900 shrink-0"
-                                                size={18}
-                                                aria-hidden="true"
-                                            />
-                                            <h3 className="text-base font-semibold text-slate-900">
-                                                {notice.title}
-                                            </h3>
-                                            {notice.pinned && (
-                                                <Badge variant="primary" size="sm">
-                                                    મહત્વપૂર્ણ
-                                                </Badge>
-                                            )}
-                                        </div>
-                                        {notice.expiresAt && (
-                                            <div className="flex items-center gap-1 text-xs text-slate-500 shrink-0">
-                                                <Calendar size={13} aria-hidden="true" />
-                                                <span>મુદત: {formatDate(notice.expiresAt)}</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <p className="mt-2 text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                                        {notice.body}
-                                    </p>
-                                </Card>
-                            ))}
-                        </div>
-                    ) : (
-                        <Card className="p-6 text-center text-slate-600">
-                            <p className="text-sm font-medium">હાલ કોઈ નવી સૂચના નથી.</p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                નવી સૂચનાઓ જાહેર થતાં જ અહીં જોવા મળશે.
-                            </p>
-                        </Card>
-                    )}
-                </section>
-            )}
 
             {/* School Highlights & Contact Banner */}
             {/* <section

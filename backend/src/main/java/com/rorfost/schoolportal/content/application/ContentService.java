@@ -18,19 +18,15 @@ import com.rorfost.schoolportal.content.api.GalleryImageMetadataRequest;
 import com.rorfost.schoolportal.content.api.GalleryImageResponse;
 import com.rorfost.schoolportal.content.api.MaterialMetadataRequest;
 import com.rorfost.schoolportal.content.api.MaterialResponse;
-import com.rorfost.schoolportal.content.api.NoticeRequest;
-import com.rorfost.schoolportal.content.api.NoticeResponse;
 import com.rorfost.schoolportal.content.domain.Download;
 import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.domain.GalleryImage;
-import com.rorfost.schoolportal.content.domain.Notice;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
 import com.rorfost.schoolportal.content.domain.StudyMaterial;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumSummaryRow;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
 import com.rorfost.schoolportal.content.repository.StudyMaterialLabelRow;
 import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
@@ -62,7 +58,6 @@ public class ContentService {
 
     private final StorageService storage;
     private final StudyMaterialRepository materials;
-    private final NoticeRepository notices;
     private final GalleryAlbumRepository albums;
     private final GalleryImageRepository images;
     private final DownloadRepository downloads;
@@ -76,7 +71,6 @@ public class ContentService {
     public ContentService(
             StorageService storage,
             StudyMaterialRepository materials,
-            NoticeRepository notices,
             GalleryAlbumRepository albums,
             GalleryImageRepository images,
             DownloadRepository downloads,
@@ -88,7 +82,6 @@ public class ContentService {
             AuditLogService audit) {
         this.storage = storage;
         this.materials = materials;
-        this.notices = notices;
         this.albums = albums;
         this.images = images;
         this.downloads = downloads;
@@ -125,40 +118,6 @@ public class ContentService {
                                     object.providerFileId()));
             audit(school, actor, AuditAction.MATERIAL_UPLOADED, "STUDY_MATERIAL", item.getId());
             return material(item);
-        } catch (RuntimeException exception) {
-            storage.delete(object);
-            throw exception;
-        }
-    }
-
-    @Transactional
-    public NoticeResponse createNotice(UUID school, UUID actor, NoticeRequest request) {
-        Notice item =
-                notices.save(new Notice(school, request.title().trim(), request.body().trim()));
-        item.update(
-                request.title().trim(),
-                request.body().trim(),
-                request.pinned(),
-                request.expiresAt());
-        audit(school, actor, AuditAction.NOTICE_CREATED, "NOTICE", item.getId());
-        return notice(item);
-    }
-
-    @Transactional
-    public NoticeResponse attachNotice(UUID school, UUID actor, UUID id, MultipartFile file) {
-        Notice item = noticeItem(school, id);
-        StoredObject object = storage.uploadPublicDocument(storagePrefix("notices", school), file);
-        item.setAttachment(
-                object.bucket(),
-                object.objectKey(),
-                object.originalFilename(),
-                object.contentType(),
-                object.byteSize(),
-                object.providerFileId());
-        try {
-            notices.saveAndFlush(item);
-            audit(school, actor, AuditAction.NOTICE_UPDATED, "NOTICE", id);
-            return notice(item);
         } catch (RuntimeException exception) {
             storage.delete(object);
             throw exception;
@@ -381,19 +340,6 @@ public class ContentService {
     }
 
     @Transactional
-    public void deleteNotice(UUID school, UUID actor, UUID id) {
-        Notice item = noticeItem(school, id);
-        if (item.getAttachmentObjectKey() != null)
-            deleteStoredObject(
-                    school,
-                    item.getAttachmentBucket(),
-                    item.getAttachmentObjectKey(),
-                    item.getAttachmentImagekitFileId());
-        notices.delete(item);
-        audit(school, actor, AuditAction.NOTICE_DELETED, "NOTICE", id);
-    }
-
-    @Transactional
     public void deleteDownload(UUID school, UUID actor, UUID id) {
         Download item =
                 downloads
@@ -413,13 +359,6 @@ public class ContentService {
                         .orElseThrow(() -> notFound("material_not_found"));
         item.publish(Instant.now());
         audit(school, actor, AuditAction.MATERIAL_UPLOADED, "STUDY_MATERIAL", id);
-    }
-
-    @Transactional
-    public void publishNotice(UUID school, UUID actor, UUID id) {
-        Notice item = noticeItem(school, id);
-        item.publish(Instant.now());
-        audit(school, actor, AuditAction.NOTICE_UPDATED, "NOTICE", id);
     }
 
     @Transactional
@@ -513,32 +452,6 @@ public class ContentService {
                             standardName,
                             subjectName);
                 });
-    }
-
-    @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<Notice> publicNotices(
-            UUID school, int page, int size) {
-        return notices.findVisibleBySchoolIdAndStatus(
-                school,
-                PublicationStatus.PUBLISHED,
-                page(
-                        page,
-                        size,
-                        Sort.by(Sort.Order.desc("isPinned"), Sort.Order.desc("publishedAt"))));
-    }
-
-    @Transactional(readOnly = true)
-    public Notice publicNotice(UUID school, UUID noticeId) {
-        return notices.findVisibleByIdAndSchoolIdAndStatus(
-                        noticeId, school, PublicationStatus.PUBLISHED)
-                .orElseThrow(() -> notFound("notice_not_found"));
-    }
-
-    @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<Notice> adminNotices(
-            UUID school, int page, int size) {
-        return notices.findBySchoolId(
-                school, page(page, size, Sort.by(Sort.Direction.DESC, "updatedAt")));
     }
 
     /**
@@ -741,15 +654,6 @@ public class ContentService {
                 subjectName);
     }
 
-    public NoticeResponse notice(Notice item) {
-        return NoticeResponse.from(
-                item,
-                item.getStatus() == PublicationStatus.PUBLISHED
-                                && item.getAttachmentObjectKey() != null
-                        ? storage.publicUrl(item.getAttachmentObjectKey())
-                        : null);
-    }
-
     public DownloadResponse download(Download item) {
         return DownloadResponse.from(
                 item,
@@ -806,11 +710,6 @@ public class ContentService {
                         : images.countBySchoolIdAndGalleryAlbumId(
                                 album.getSchoolId(), album.getId()),
                 album.getStatus().name());
-    }
-
-    private Notice noticeItem(UUID school, UUID id) {
-        return notices.findByIdAndSchoolId(id, school)
-                .orElseThrow(() -> notFound("notice_not_found"));
     }
 
     private GalleryAlbum album(UUID school, UUID id) {

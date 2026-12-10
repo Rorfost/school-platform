@@ -44,7 +44,6 @@ export function AppProviders({ children }: PropsWithChildren) {
             gcTime: 1000 * 60 * 5,
             refetchOnWindowFocus: false,
         };
-        client.setQueryDefaults(queryKeys.noticesRoot, dynamicPublicContentPolicy);
         client.setQueryDefaults(queryKeys.materialsRoot, dynamicPublicContentPolicy);
         client.setQueryDefaults(queryKeys.downloadsRoot, dynamicPublicContentPolicy);
         client.setQueryDefaults(queryKeys.galleryAlbumsRoot, dynamicPublicContentPolicy);

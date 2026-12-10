@@ -186,25 +186,6 @@ export function AdminDashboardPage() {
                         </Link>
                     </Card>
 
-                    <Card className="p-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-500 uppercase">
-                                Published Notices
-                            </span>
-                            <div className="flex size-9 items-center justify-center rounded-lg bg-blue-50 text-blue-900">
-                                <FileText size={18} aria-hidden="true" />
-                            </div>
-                        </div>
-                        <p className="text-2xl font-extrabold text-slate-900 mt-2">
-                            {summary?.publishedNotices ?? 0}
-                        </p>
-                        <Link
-                            to="/admin/notices"
-                            className="text-xs font-semibold text-blue-900 hover:underline mt-1 block"
-                        >
-                            Manage notices →
-                        </Link>
-                    </Card>
                 </div>
             )}
 

@@ -312,7 +312,6 @@ export interface DashboardSummaryResponse {
     totalStandards: number;
     totalSubjects: number;
     publishedMaterials: number;
-    publishedNotices: number;
     publishedGalleryAlbums: number;
     totalDownloads: number;
 }
