@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-    BookOpen,
     Calculator,
     Camera,
     Download,
@@ -8,7 +7,6 @@ import {
     Home,
     Info,
     Mail,
-    Newspaper,
     UserCheck,
     X,
 } from "lucide-react";

@@ -4,7 +4,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipToContent } from "@/components/common/SkipToContent";
 import {
-    BookOpen,
     Calculator,
     Camera,
     Download,
@@ -12,7 +11,6 @@ import {
     Home,
     Info,
     Mail,
-    Newspaper,
     Phone,
     UserCheck,
     X,
