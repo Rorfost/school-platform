@@ -245,7 +245,7 @@ export function ResultsInfoPage() {
                             schoolName={school.name}
                             logoUrl={school.logoUrl}
                             sealUrl={school.sealUrl}
-                            resultType={resultType}
+                            resultType={resultType || undefined}
                         />
                     </Suspense>
                 </div>
