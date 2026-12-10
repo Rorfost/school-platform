@@ -75,8 +75,8 @@ class PublicContentControllerTest {
         GalleryImageResponse img =
                 new GalleryImageResponse(
                         UUID.randomUUID(),
-                        "Ã ÂªÂµÃ ÂªÂ¾Ã ÂªÂ°Ã Â«ÂÃ ÂªÂ·Ã ÂªÂ¿Ã Âªâ€¢ Ã Âªâ€°Ã ÂªÂ¤Ã Â«ÂÃ ÂªÂ¸Ã ÂªÂµ Ã ÂªÂ«Ã Â«â€¹Ã ÂªÅ¸Ã Â«â€¹",
-                        "Ã ÂªÂ®Ã Â«ÂÃ Âªâ€“Ã Â«ÂÃ ÂªÂ¯ Ã Âªâ€¢Ã ÂªÂ¾Ã ÂªÂ°Ã Â«ÂÃ ÂªÂ¯Ã Âªâ€¢Ã Â«ÂÃ ÂªÂ°Ã ÂªÂ®",
+                        "àªµàª¾àª°à«àª·àª¿àª• àª‰àª¤à«àª¸àªµ àª«à«‹àªŸà«‹",
+                        "àª®à«àª–à«àª¯ àª•àª¾àª°à«àª¯àª•à«àª°àª®",
                         1,
                         "https://ik.imagekit.io/photo.jpg",
                         "https://ik.imagekit.io/photo-thumb.jpg",
@@ -87,8 +87,7 @@ class PublicContentControllerTest {
         List<GalleryImageResponse> images = controller.galleryImages(albumId);
 
         assertThat(images).hasSize(1);
-        assertThat(images.get(0).altText())
-                .isEqualTo("Ã ÂªÂµÃ ÂªÂ¾Ã ÂªÂ°Ã Â«ÂÃ ÂªÂ·Ã ÂªÂ¿Ã Âªâ€¢ Ã Âªâ€°Ã ÂªÂ¤Ã Â«ÂÃ ÂªÂ¸Ã ÂªÂµ Ã ÂªÂ«Ã Â«â€¹Ã ÂªÅ¸Ã Â«â€¹");
+        assertThat(images.get(0).altText()).isEqualTo("àªµàª¾àª°à«àª·àª¿àª• àª‰àª¤à«àª¸àªµ àª«à«‹àªŸà«‹");
         verify(contentService).publicAlbumImages(schoolId, albumId);
     }
 
