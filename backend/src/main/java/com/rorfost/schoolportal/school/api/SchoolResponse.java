@@ -23,6 +23,7 @@ public record SchoolResponse(
         String establishedYear,
         String medium,
         String schoolType,
+        String motto,
         String logoUrl,
         String sealUrl) {
     public static SchoolResponse from(School school, String logoUrl, String sealUrl) {
@@ -45,6 +46,7 @@ public record SchoolResponse(
                 school.getEstablishedYear(),
                 school.getMedium(),
                 school.getSchoolType(),
+                school.getMotto(),
                 logoUrl,
                 sealUrl);
     }

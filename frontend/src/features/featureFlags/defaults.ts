@@ -2,8 +2,6 @@ import type { FeatureFlagsMap, FeatureKey } from "./types";
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlagsMap = {
     GALLERY: true,
-    MATERIALS: true,
-    NOTICES: true,
     DOWNLOADS: true,
     EXAM_RESULTS: true,
     TIMETABLE: false,

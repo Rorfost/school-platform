@@ -119,7 +119,7 @@ describe("Feature Flags Frontend Integration", () => {
                         <Route
                             path="/admin/materials"
                             element={
-                                <FeatureRouteGuard featureKey="MATERIALS" fallbackTo="/admin">
+                                <FeatureRouteGuard featureKey="DOWNLOADS" fallbackTo="/admin">
                                     <div>Protected Admin Materials</div>
                                 </FeatureRouteGuard>
                             }

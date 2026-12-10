@@ -11,8 +11,6 @@ import java.util.Optional;
  */
 public enum FeatureKey {
     GALLERY("Photo Gallery", true),
-    MATERIALS("Study Materials", true),
-    NOTICES("Notice Board", true),
     DOWNLOADS("Official Downloads", true),
     EXAM_RESULTS("Examination Results & Marksheets", true),
     TIMETABLE("Timetable Management", false),

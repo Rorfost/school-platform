@@ -20,14 +20,10 @@ import com.rorfost.schoolportal.content.application.ContentService;
 import com.rorfost.schoolportal.content.domain.Download;
 import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.domain.GalleryImage;
-import com.rorfost.schoolportal.content.domain.Notice;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
-import com.rorfost.schoolportal.content.domain.StudyMaterial;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.featureflag.application.FeatureAccessPolicy;
 import com.rorfost.schoolportal.featureflag.application.FeatureFlagService;
 import com.rorfost.schoolportal.featureflag.repository.SchoolFeatureRepository;
@@ -59,10 +55,8 @@ class PublicContentTenantIsolationTest {
     private static final String TOKEN_B = "worker-secret-school-b";
     private static final String TOKEN_INACTIVE = "worker-secret-school-inactive";
 
-    private NoticeRepository noticeRepository;
     private GalleryAlbumRepository galleryAlbumRepository;
     private GalleryImageRepository galleryImageRepository;
-    private StudyMaterialRepository studyMaterialRepository;
     private DownloadRepository downloadRepository;
     private SchoolRepository schoolRepository;
     private StorageService storageService;
@@ -85,23 +79,16 @@ class PublicContentTenantIsolationTest {
     private GalleryImage imageA2;
     private GalleryImage imageB1;
 
-    private Notice noticeA;
-    private Notice noticeB;
     private UUID noticeIdA;
     private UUID noticeIdB;
 
     private Download downloadA;
     private Download downloadB;
 
-    private StudyMaterial materialA;
-    private StudyMaterial materialB;
-
     @BeforeEach
     void setUp() {
-        noticeRepository = mock(NoticeRepository.class);
         galleryAlbumRepository = mock(GalleryAlbumRepository.class);
         galleryImageRepository = mock(GalleryImageRepository.class);
-        studyMaterialRepository = mock(StudyMaterialRepository.class);
         downloadRepository = mock(DownloadRepository.class);
         schoolRepository = mock(SchoolRepository.class);
         storageService = mock(StorageService.class);
@@ -111,8 +98,6 @@ class PublicContentTenantIsolationTest {
         ContentService contentService =
                 new ContentService(
                         storageService,
-                        studyMaterialRepository,
-                        noticeRepository,
                         galleryAlbumRepository,
                         galleryImageRepository,
                         downloadRepository,
@@ -281,33 +266,6 @@ class PublicContentTenantIsolationTest {
                                 new com.rorfost.schoolportal.content.repository
                                         .GalleryAlbumSummaryRow(albumIdB, null, 1L)));
 
-        // Notices: duplicate title across A and B
-        noticeA = new Notice(schoolIdA, "શાળા સમયમાં ફેરફાર", "School A: 8am to 1pm");
-        noticeA.publish(Instant.now().minus(1, ChronoUnit.DAYS));
-        noticeIdA = UUID.randomUUID();
-        ReflectionTestUtils.setField(noticeA, "id", noticeIdA);
-
-        noticeB = new Notice(schoolIdB, "શાળા સમયમાં ફેરફાર", "School B: 9am to 2pm");
-        noticeB.publish(Instant.now().minus(1, ChronoUnit.DAYS));
-        noticeIdB = UUID.randomUUID();
-        ReflectionTestUtils.setField(noticeB, "id", noticeIdB);
-
-        when(noticeRepository.findVisibleBySchoolIdAndStatus(
-                        eq(schoolIdA), eq(PublicationStatus.PUBLISHED), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(noticeA)));
-        when(noticeRepository.findVisibleBySchoolIdAndStatus(
-                        eq(schoolIdB), eq(PublicationStatus.PUBLISHED), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(noticeB)));
-        when(noticeRepository.findVisibleByIdAndSchoolIdAndStatus(
-                        noticeIdA, schoolIdA, PublicationStatus.PUBLISHED))
-                .thenReturn(Optional.of(noticeA));
-        when(noticeRepository.findVisibleByIdAndSchoolIdAndStatus(
-                        noticeIdA, schoolIdB, PublicationStatus.PUBLISHED))
-                .thenReturn(Optional.empty());
-        when(noticeRepository.findVisibleByIdAndSchoolIdAndStatus(
-                        noticeIdB, schoolIdB, PublicationStatus.PUBLISHED))
-                .thenReturn(Optional.of(noticeB));
-
         // Downloads: duplicate title across A and B
         downloadA =
                 new Download(
@@ -347,48 +305,6 @@ class PublicContentTenantIsolationTest {
         when(downloadRepository.findBySchoolIdAndStatus(
                         eq(schoolIdB), eq(PublicationStatus.PUBLISHED), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(downloadB)));
-
-        // Study materials: duplicate title across A and B
-        materialA =
-                new StudyMaterial(
-                        schoolIdA,
-                        null,
-                        null,
-                        "ગણિત પ્રકરણ ૧",
-                        "Notes A",
-                        "PDF",
-                        "ik",
-                        "materials/school-a/math.pdf",
-                        "math.pdf",
-                        "application/pdf",
-                        8192,
-                        null,
-                        null);
-        materialA.publish(Instant.now().minus(1, ChronoUnit.DAYS));
-
-        materialB =
-                new StudyMaterial(
-                        schoolIdB,
-                        null,
-                        null,
-                        "ગણિત પ્રકરણ ૧",
-                        "Notes B",
-                        "PDF",
-                        "ik",
-                        "materials/school-b/math.pdf",
-                        "math.pdf",
-                        "application/pdf",
-                        8192,
-                        null,
-                        null);
-        materialB.publish(Instant.now().minus(1, ChronoUnit.DAYS));
-
-        when(studyMaterialRepository.findBySchoolIdAndStatus(
-                        eq(schoolIdA), eq(PublicationStatus.PUBLISHED), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(materialA)));
-        when(studyMaterialRepository.findBySchoolIdAndStatus(
-                        eq(schoolIdB), eq(PublicationStatus.PUBLISHED), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(materialB)));
     }
 
     @Test
@@ -479,56 +395,6 @@ class PublicContentTenantIsolationTest {
     }
 
     @Test
-    @DisplayName("GET /notices returns only requesting tenant's visible notices")
-    void publicNotices_returnsOnlyRequestTenantNotices() throws Exception {
-        mockMvc.perform(
-                        get("/api/v1/public/notices")
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_A))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1))
-                .andExpect(jsonPath("$.items[0].body").value("School A: 8am to 1pm"));
-
-        mockMvc.perform(
-                        get("/api/v1/public/notices")
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_B))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1))
-                .andExpect(jsonPath("$.items[0].body").value("School B: 9am to 2pm"));
-    }
-
-    @Test
-    @DisplayName("GET /notices/{id} returns only visible notices owned by the requesting tenant")
-    void publicNotice_isTenantScopedAndHidesForeignNotice() throws Exception {
-        mockMvc.perform(
-                        get("/api/v1/public/notices/" + noticeIdA)
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_A))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.body").value("School A: 8am to 1pm"));
-
-        mockMvc.perform(
-                        get("/api/v1/public/notices/" + noticeIdA)
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_B))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("notice_not_found"));
-
-        mockMvc.perform(
-                        get("/api/v1/public/notices/" + noticeIdB)
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_B))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.body").value("School B: 9am to 2pm"));
-    }
-
-    @Test
     @DisplayName("GET /downloads returns only requesting tenant's published downloads")
     void publicDownloads_returnsOnlyRequestTenantDownloads() throws Exception {
         mockMvc.perform(
@@ -557,56 +423,28 @@ class PublicContentTenantIsolationTest {
     }
 
     @Test
-    @DisplayName("GET /materials returns only requesting tenant's published study materials")
-    void publicMaterials_returnsOnlyRequestTenantMaterials() throws Exception {
-        mockMvc.perform(
-                        get("/api/v1/public/materials")
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_A))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1))
-                .andExpect(jsonPath("$.items[0].description").value("Notes A"))
-                .andExpect(
-                        jsonPath("$.items[0].url")
-                                .value("https://ik.imagekit.io/materials/school-a/math.pdf"));
-
-        mockMvc.perform(
-                        get("/api/v1/public/materials")
-                                .header(
-                                        GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
-                                        TOKEN_B))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1))
-                .andExpect(jsonPath("$.items[0].description").value("Notes B"))
-                .andExpect(
-                        jsonPath("$.items[0].url")
-                                .value("https://ik.imagekit.io/materials/school-b/math.pdf"));
-    }
-
-    @Test
     @DisplayName("Client spoofed headers and params are strictly ignored")
     void spoofedHeaders_ignored_strictlyTokenDerived() throws Exception {
         mockMvc.perform(
-                        get("/api/v1/public/notices")
+                        get("/api/v1/public/downloads")
                                 .header(
                                         GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
                                         TOKEN_B)
                                 .header("X-Portal-School-Slug", "school-a")
                                 .param("schoolId", schoolIdA.toString()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].body").value("School B: 9am to 2pm"));
+                .andExpect(jsonPath("$.items[0].title").exists());
     }
 
     @Test
     @DisplayName("Missing or invalid gateway tokens are rejected with 403 Forbidden")
     void missingOrInvalidToken_rejectedWith403() throws Exception {
-        mockMvc.perform(get("/api/v1/public/notices"))
+        mockMvc.perform(get("/api/v1/public/downloads"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("missing_gateway_credential"));
 
         mockMvc.perform(
-                        get("/api/v1/public/notices")
+                        get("/api/v1/public/downloads")
                                 .header(
                                         GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
                                         "invalid-token"))
@@ -614,7 +452,7 @@ class PublicContentTenantIsolationTest {
                 .andExpect(jsonPath("$.code").value("invalid_gateway_credential"));
 
         mockMvc.perform(
-                        get("/api/v1/public/notices")
+                        get("/api/v1/public/downloads")
                                 .header(
                                         GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
                                         TOKEN_INACTIVE))

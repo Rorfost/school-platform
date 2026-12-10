@@ -27,6 +27,7 @@ public class School extends AuditableUuidEntity {
     private String establishedYear;
     private String medium;
     private String schoolType;
+    private String motto;
     private String logoObjectKey;
     private String sealObjectKey;
     private boolean isActive = true;
@@ -110,6 +111,10 @@ public class School extends AuditableUuidEntity {
         return schoolType;
     }
 
+    public String getMotto() {
+        return motto;
+    }
+
     public String getLogoObjectKey() {
         return logoObjectKey;
     }
@@ -139,7 +144,8 @@ public class School extends AuditableUuidEntity {
             String about,
             String establishedYear,
             String medium,
-            String schoolType) {
+            String schoolType,
+            String motto) {
         this.name = name;
         this.shortName = shortName;
         this.schoolCode = schoolCode;
@@ -157,6 +163,7 @@ public class School extends AuditableUuidEntity {
         this.establishedYear = establishedYear;
         this.medium = medium;
         this.schoolType = schoolType;
+        this.motto = motto;
     }
 
     public void changeLogo(String logoObjectKey) {

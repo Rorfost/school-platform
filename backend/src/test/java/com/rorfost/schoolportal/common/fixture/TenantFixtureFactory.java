@@ -93,7 +93,8 @@ public class TenantFixtureFactory {
                 "About School A",
                 "1990",
                 "Gujarati",
-                "Primary");
+                "Primary",
+                null);
         schoolA.changeLogo("schools/" + schoolIdA + "/branding/logo.png");
 
         // School B — different district, no logo yet
@@ -115,7 +116,8 @@ public class TenantFixtureFactory {
                 "About School B",
                 "2005",
                 "Gujarati",
-                "Primary");
+                "Primary",
+                null);
 
         // School C — third tenant for three-way isolation checks
         schoolC = new School("School C High", "school-c");
@@ -136,7 +138,8 @@ public class TenantFixtureFactory {
                 "About School C",
                 "2010",
                 "Gujarati",
-                "Secondary");
+                "Secondary",
+                null);
 
         // Inactive school — deactivated
         schoolInactive = new School("Inactive School", "school-inactive");

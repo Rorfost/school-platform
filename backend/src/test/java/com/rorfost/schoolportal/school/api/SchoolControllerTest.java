@@ -80,6 +80,7 @@ class SchoolControllerTest {
                         "1985",
                         "ગુજરાતી",
                         "પ્રાથમિક શાળા",
+                        null,
                         "https://ik.imagekit.io/logo.png",
                         "https://ik.imagekit.io/seal.png");
 
@@ -158,6 +159,7 @@ class SchoolControllerTest {
                         "384001",
                         "admin@example.com",
                         "1234567890",
+                        null,
                         null,
                         null,
                         null,

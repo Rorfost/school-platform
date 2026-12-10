@@ -19,7 +19,8 @@ const ExamResultViewer = lazy(() =>
 );
 
 export function ResultsInfoPage() {
-    const [resultType, setResultType] = useState<"ANNUAL" | "EKAM_KASOTI">("ANNUAL");
+    const [resultType, setResultType] = useState<"" | "ANNUAL" | "EKAM_KASOTI">("");
+    const isExamSelected = resultType === "ANNUAL" || resultType === "EKAM_KASOTI";
     const resultTypeLabel = resultType === "ANNUAL" ? "પરીક્ષા" : "ત્રિમાસિક કસોટી";
     const [standard, setStandard] = useState("");
     const [studentClass, setStudentClass] = useState("");
@@ -56,6 +57,10 @@ export function ResultsInfoPage() {
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!isExamSelected) {
+            setError("કૃપા કરીને પરીક્ષા પસંદ કરો.");
+            return;
+        }
         if (!isStandardValid) {
             setError("કૃપા કરીને ૧ થી ૮ સુધીનું માન્ય ધોરણ પસંદ/દાખલ કરો.");
             return;
@@ -119,10 +124,15 @@ export function ResultsInfoPage() {
                             id="result-type"
                             label="પરિણામનો પ્રકાર"
                             value={resultType}
-                            onChange={(event) =>
-                                setResultType(event.target.value as "ANNUAL" | "EKAM_KASOTI")
-                            }
+                            onChange={(event) => {
+                                setResultType(event.target.value as "" | "ANNUAL" | "EKAM_KASOTI");
+                                setError(null);
+                            }}
+                            required
                         >
+                            <option value="" disabled>
+                                Select Exam
+                            </option>
                             <option value="ANNUAL">પરીક્ષા પરિણામ</option>
                             <option value="EKAM_KASOTI">ત્રિમાસિક કસોટી પરિણામ</option>
                         </Select>
@@ -202,7 +212,12 @@ export function ResultsInfoPage() {
                             className="w-full gap-2"
                             loading={loading}
                             loadingText="પરિણામ શોધી રહ્યા છીએ..."
-                            disabled={!isStandardValid || !isClassValid || !isRollNumberValid}
+                            disabled={
+                                !isExamSelected ||
+                                !isStandardValid ||
+                                !isClassValid ||
+                                !isRollNumberValid
+                            }
                         >
                             <Search size={18} /> પરિણામ જુઓ
                         </Button>
@@ -228,7 +243,7 @@ export function ResultsInfoPage() {
                             schoolName={school.name}
                             logoUrl={school.logoUrl}
                             sealUrl={school.sealUrl}
-                            resultType={resultType}
+                            resultType={resultType || undefined}
                         />
                     </Suspense>
                 </div>

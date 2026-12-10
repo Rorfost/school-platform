@@ -28,11 +28,6 @@ export function createQueryKeys(portalOrigin: string) {
         resultSettingsRoot: [...publicRoot, "result-settings"] as const,
         resultSettings: (standard: string, resultType: ResultType) =>
             [...publicRoot, "result-settings", standard, resultType] as const,
-        noticesRoot: [...publicRoot, "notices"] as const,
-        notices: (filters?: PageFilters) => [...publicRoot, "notices", filters ?? {}] as const,
-        notice: (noticeId: string) => [...publicRoot, "notices", "detail", noticeId] as const,
-        materialsRoot: [...publicRoot, "materials"] as const,
-        materials: (filters?: PageFilters) => [...publicRoot, "materials", filters ?? {}] as const,
         downloadsRoot: [...publicRoot, "downloads"] as const,
         downloads: (filters?: PageFilters) => [...publicRoot, "downloads", filters ?? {}] as const,
         galleryAlbumsRoot: [...publicRoot, "gallery", "albums"] as const,
@@ -54,11 +49,6 @@ export function createQueryKeys(portalOrigin: string) {
         adminResultSettingsRoot: [...adminRoot, "result-settings"] as const,
         adminResultSettings: (resultType: ResultType) =>
             [...adminRoot, "result-settings", resultType] as const,
-        adminMaterialsRoot: [...adminRoot, "materials"] as const,
-        adminMaterials: (filters?: PageFilters) =>
-            [...adminRoot, "materials", filters ?? {}] as const,
-        adminNoticesRoot: [...adminRoot, "notices"] as const,
-        adminNotices: (filters?: PageFilters) => [...adminRoot, "notices", filters ?? {}] as const,
         adminDownloadsRoot: [...adminRoot, "downloads"] as const,
         adminDownloads: (filters?: PageFilters) =>
             [...adminRoot, "downloads", filters ?? {}] as const,

@@ -15,17 +15,12 @@ import com.rorfost.schoolportal.academic.repository.SubjectRepository;
 import com.rorfost.schoolportal.audit.service.AuditLogService;
 import com.rorfost.schoolportal.common.storage.StorageService;
 import com.rorfost.schoolportal.content.api.GalleryAlbumResponse;
-import com.rorfost.schoolportal.content.api.MaterialResponse;
 import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
-import com.rorfost.schoolportal.content.domain.StudyMaterial;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumSummaryRow;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialLabelRow;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -52,8 +47,6 @@ class ContentBatchQueryNPlusOneTest {
     private final UUID otherSchoolId = UUID.randomUUID();
 
     private StorageService storage;
-    private StudyMaterialRepository materials;
-    private NoticeRepository notices;
     private GalleryAlbumRepository albums;
     private GalleryImageRepository images;
     private DownloadRepository downloads;
@@ -69,8 +62,6 @@ class ContentBatchQueryNPlusOneTest {
     @BeforeEach
     void setUp() {
         storage = Mockito.mock(StorageService.class);
-        materials = Mockito.mock(StudyMaterialRepository.class);
-        notices = Mockito.mock(NoticeRepository.class);
         albums = Mockito.mock(GalleryAlbumRepository.class);
         images = Mockito.mock(GalleryImageRepository.class);
         downloads = Mockito.mock(DownloadRepository.class);
@@ -89,8 +80,6 @@ class ContentBatchQueryNPlusOneTest {
         service =
                 new ContentService(
                         storage,
-                        materials,
-                        notices,
                         albums,
                         images,
                         downloads,
@@ -183,114 +172,12 @@ class ContentBatchQueryNPlusOneTest {
             verify(images, times(1)).findSummariesBySchoolIdAndAlbumIds(eq(schoolId), any());
             verify(images, never()).findSummariesBySchoolIdAndAlbumIds(eq(otherSchoolId), any());
         }
-    }
 
-    @Nested
-    @DisplayName("Study Material batch assembly (N+1 elimination)")
-    class StudyMaterialBatchTests {
-
-        @Test
-        @DisplayName(
-                "publicMaterialPage resolves standard and subject labels via single batch query")
-        void publicMaterialPage_executesSingleBatchLabelQuery() {
-            StudyMaterial m1 = newMaterial("Algebra Chapter 1");
-            StudyMaterial m2 = newMaterial("World History Notes");
-            Page<StudyMaterial> materialPage =
-                    new PageImpl<>(List.of(m1, m2), PageRequest.of(0, 20), 2);
-
-            when(materials.findBySchoolIdAndStatus(
-                            eq(schoolId), eq(PublicationStatus.PUBLISHED), any(PageRequest.class)))
-                    .thenReturn(materialPage);
-
-            List<StudyMaterialLabelRow> labelRows =
-                    List.of(
-                            new StudyMaterialLabelRow(m1.getId(), "Grade 10", "Mathematics"),
-                            new StudyMaterialLabelRow(m2.getId(), "Grade 9", "History"));
-            when(materials.findLabelsBySchoolIdAndMaterialIds(eq(schoolId), any()))
-                    .thenReturn(labelRows);
-
-            Page<MaterialResponse> responsePage = service.publicMaterialPage(schoolId, 0, 20);
-
-            assertThat(responsePage.getContent()).hasSize(2);
-            MaterialResponse r1 = responsePage.getContent().get(0);
-            assertThat(r1.title()).isEqualTo("Algebra Chapter 1");
-            assertThat(r1.standardName()).isEqualTo("Grade 10");
-            assertThat(r1.subjectName()).isEqualTo("Mathematics");
-
-            MaterialResponse r2 = responsePage.getContent().get(1);
-            assertThat(r2.standardName()).isEqualTo("Grade 9");
-            assertThat(r2.subjectName()).isEqualTo("History");
-
-            // Exactly 1 batch query called
-            verify(materials, times(1)).findLabelsBySchoolIdAndMaterialIds(eq(schoolId), any());
-
-            // Zero per-item lookups into standardSubjects, standards, or subjects repositories
-            verify(standardSubjects, never()).findByIdAndSchoolId(any(), any());
-            verify(standards, never()).findByIdAndSchoolId(any(), any());
-            verify(subjects, never()).findByIdAndSchoolId(any(), any());
+        private GalleryAlbum newAlbum(String title) {
+            GalleryAlbum album = new GalleryAlbum(schoolId, title, "Description for " + title);
+            album.publish(java.time.Instant.now());
+            ReflectionTestUtils.setField(album, "id", UUID.randomUUID());
+            return album;
         }
-
-        @Test
-        @DisplayName("adminMaterialPage handles missing labels gracefully without throwing")
-        void adminMaterialPage_handlesMissingLabelsGracefully() {
-            StudyMaterial m1 = newMaterial("Unmapped Material");
-            Page<StudyMaterial> materialPage =
-                    new PageImpl<>(List.of(m1), PageRequest.of(0, 20), 1);
-
-            when(materials.findBySchoolId(eq(schoolId), any(PageRequest.class)))
-                    .thenReturn(materialPage);
-            // Batch returns empty (e.g. standardSubjectId was null or row deleted)
-            when(materials.findLabelsBySchoolIdAndMaterialIds(eq(schoolId), any()))
-                    .thenReturn(Collections.emptyList());
-
-            Page<MaterialResponse> responsePage = service.adminMaterialPage(schoolId, 0, 20);
-
-            assertThat(responsePage.getContent()).hasSize(1);
-            MaterialResponse r1 = responsePage.getContent().get(0);
-            assertThat(r1.standardName()).isNull();
-            assertThat(r1.subjectName()).isNull();
-        }
-
-        @Test
-        @DisplayName("adminMaterialPage empty page skips batch query")
-        void adminMaterialPage_emptyPage_skipsBatchQuery() {
-            Page<StudyMaterial> emptyPage =
-                    new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0);
-            when(materials.findBySchoolId(eq(schoolId), any(PageRequest.class)))
-                    .thenReturn(emptyPage);
-
-            Page<MaterialResponse> responsePage = service.adminMaterialPage(schoolId, 0, 20);
-
-            assertThat(responsePage.getContent()).isEmpty();
-            verify(materials, never()).findLabelsBySchoolIdAndMaterialIds(any(), any());
-        }
-    }
-
-    private GalleryAlbum newAlbum(String title) {
-        GalleryAlbum a = new GalleryAlbum(schoolId, title, null);
-        ReflectionTestUtils.setField(a, "id", UUID.randomUUID());
-        ReflectionTestUtils.setField(a, "status", PublicationStatus.PUBLISHED);
-        return a;
-    }
-
-    private StudyMaterial newMaterial(String title) {
-        StudyMaterial m =
-                new StudyMaterial(
-                        schoolId,
-                        UUID.randomUUID(),
-                        UUID.randomUUID(),
-                        title,
-                        null,
-                        "PDF",
-                        "bucket",
-                        "materials/" + UUID.randomUUID() + ".pdf",
-                        "notes.pdf",
-                        "application/pdf",
-                        1024L,
-                        "hash",
-                        "file-id");
-        ReflectionTestUtils.setField(m, "id", UUID.randomUUID());
-        ReflectionTestUtils.setField(m, "status", PublicationStatus.PUBLISHED);
-        return m;
     }
 }

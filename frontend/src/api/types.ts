@@ -17,6 +17,7 @@ export interface SchoolResponse {
     establishedYear: string | null;
     medium: string | null;
     schoolType: string | null;
+    motto?: string | null;
     logoUrl: string | null;
     sealUrl: string | null;
 }
@@ -191,6 +192,7 @@ export interface SchoolUpdateRequest {
     establishedYear?: string | null;
     medium?: string | null;
     schoolType?: string | null;
+    motto?: string | null;
 }
 
 export interface PrincipalProfileUpdateRequest {
@@ -309,8 +311,6 @@ export interface DashboardSummaryResponse {
     totalStudents: number;
     totalStandards: number;
     totalSubjects: number;
-    publishedMaterials: number;
-    publishedNotices: number;
     publishedGalleryAlbums: number;
     totalDownloads: number;
 }

@@ -21,4 +21,5 @@ public record SchoolUpdateRequest(
         String about,
         String establishedYear,
         @Size(max = 80) String medium,
-        @Size(max = 80) String schoolType) {}
+        @Size(max = 80) String schoolType,
+        @Size(max = 255) String motto) {}

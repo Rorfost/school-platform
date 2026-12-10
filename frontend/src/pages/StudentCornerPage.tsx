@@ -22,15 +22,6 @@ export function StudentCornerPage() {
 
     const sections: StudentSection[] = [
         {
-            to: "/student/materials",
-            title: LABELS.materials,
-            description:
-                "ધોરણ ૧ થી ૮ માટે વિષયવાર પાઠ્યપુસ્તકો, સ્વાધ્યાય સામગ્રી અને શીખવા માટે ઉપયોગી ફાઈલો.",
-            icon: BookOpen,
-            badgeText: "અભ્યાસ",
-            featureKey: "MATERIALS",
-        },
-        {
             to: "/student/results",
             title: LABELS.results,
             description: "ત્રિમાસિક કસોટી અને વાર્ષિક પરીક્ષા પરિણામ અંગેની માહિતી.",

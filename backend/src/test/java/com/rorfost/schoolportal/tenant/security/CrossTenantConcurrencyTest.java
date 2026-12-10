@@ -67,20 +67,20 @@ class CrossTenantConcurrencyTest {
         // School A has GALLERY=true; School B has GALLERY=false — distinct values for assertion
         when(featureFlagService.getFeaturesForSchool(fixtures.schoolIdA))
                 .thenReturn(
-                        Map.of(FeatureKey.GALLERY.name(), true, FeatureKey.MATERIALS.name(), true));
+                        Map.of(FeatureKey.GALLERY.name(), true, FeatureKey.DOWNLOADS.name(), true));
         when(featureFlagService.getFeaturesForSchool(fixtures.schoolIdB))
                 .thenReturn(
                         Map.of(
                                 FeatureKey.GALLERY.name(),
                                 false,
-                                FeatureKey.MATERIALS.name(),
+                                FeatureKey.DOWNLOADS.name(),
                                 true));
         when(featureFlagService.getFeaturesForSchool(fixtures.schoolIdC))
                 .thenReturn(
                         Map.of(
                                 FeatureKey.GALLERY.name(),
                                 true,
-                                FeatureKey.MATERIALS.name(),
+                                FeatureKey.DOWNLOADS.name(),
                                 false));
 
         PublicFeatureFlagController controller =

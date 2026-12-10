@@ -26,8 +26,6 @@ import com.rorfost.schoolportal.content.domain.PublicationStatus;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.school.domain.School;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
@@ -61,8 +59,6 @@ class ContentServiceTest {
         service =
                 new ContentService(
                         storage,
-                        Mockito.mock(StudyMaterialRepository.class),
-                        Mockito.mock(NoticeRepository.class),
                         albums,
                         images,
                         Mockito.mock(DownloadRepository.class),

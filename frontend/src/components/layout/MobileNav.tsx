@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-    BookOpen,
     Calculator,
     Camera,
     Download,
@@ -8,7 +7,6 @@ import {
     Home,
     Info,
     Mail,
-    Newspaper,
     UserCheck,
     X,
 } from "lucide-react";
@@ -33,21 +31,16 @@ const NAV_ITEMS: MobileNavItem[] = [
     { to: "/", label: LABELS.home, icon: Home },
     { to: "/about", label: LABELS.about, icon: Info },
     { to: "/principal", label: LABELS.principalDesk, icon: UserCheck },
-    { to: "/notices", label: LABELS.notices, icon: Newspaper, featureKey: "NOTICES" },
-    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
-    { to: "/contact", label: LABELS.contact, icon: Mail },
-];
-
-const STUDENT_NAV_ITEMS: MobileNavItem[] = [
-    { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
-    { to: "/student/materials", label: LABELS.materials, icon: BookOpen, featureKey: "MATERIALS" },
-    { to: "/tools", label: LABELS.tools, icon: Calculator },
     {
         to: "/student/results",
         label: LABELS.results,
         icon: GraduationCap,
         featureKey: "EXAM_RESULTS",
     },
+    { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
+    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
+    { to: "/tools", label: LABELS.tools, icon: Calculator },
+    { to: "/contact", label: LABELS.contact, icon: Mail },
 ];
 
 export function MobileNav({ isOpen, onClose }: MobileNavProps) {
@@ -77,9 +70,6 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
     }
 
     const visibleNavItems = NAV_ITEMS.filter(
-        (item) => !item.featureKey || isFeatureEnabled(item.featureKey),
-    );
-    const visibleStudentItems = STUDENT_NAV_ITEMS.filter(
         (item) => !item.featureKey || isFeatureEnabled(item.featureKey),
     );
 
@@ -140,35 +130,6 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
                             );
                         })}
                     </ul>
-
-                    {visibleStudentItems.length > 0 && (
-                        <div className="mt-6 border-t border-slate-200 pt-5">
-                            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                {LABELS.studentCorner}
-                            </p>
-                            <ul className="mt-2 space-y-1">
-                                {visibleStudentItems.map((item) => {
-                                    const Icon = item.icon;
-                                    return (
-                                        <li key={item.to}>
-                                            <NavLink
-                                                to={item.to}
-                                                onClick={onClose}
-                                                className="flex min-h-11 items-center gap-3 rounded-lg px-4 text-sm text-slate-700 hover:bg-slate-50"
-                                            >
-                                                <Icon
-                                                    size={18}
-                                                    className="text-slate-500"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>{item.label}</span>
-                                            </NavLink>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    )}
                 </nav>
             </div>
         </div>

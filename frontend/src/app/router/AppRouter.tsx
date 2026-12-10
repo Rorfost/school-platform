@@ -35,17 +35,6 @@ const GalleryPage = lazy(() =>
 const HomePage = lazy(() =>
     import("@/pages/HomePage").then(({ HomePage }) => ({ default: HomePage })),
 );
-const MaterialsPage = lazy(() =>
-    import("@/pages/MaterialsPage").then(({ MaterialsPage }) => ({ default: MaterialsPage })),
-);
-const NoticeDetailPage = lazy(() =>
-    import("@/pages/NoticeDetailPage").then(({ NoticeDetailPage }) => ({
-        default: NoticeDetailPage,
-    })),
-);
-const NoticesPage = lazy(() =>
-    import("@/pages/NoticesPage").then(({ NoticesPage }) => ({ default: NoticesPage })),
-);
 const PrincipalDeskPage = lazy(() =>
     import("@/pages/PrincipalDeskPage").then(({ PrincipalDeskPage }) => ({
         default: PrincipalDeskPage,
@@ -93,16 +82,6 @@ const AdminGalleryAlbumPage = lazy(() =>
         default: AdminGalleryAlbumPage,
     })),
 );
-const AdminMaterialsPage = lazy(() =>
-    import("@/pages/admin/AdminMaterialsPage").then(({ AdminMaterialsPage }) => ({
-        default: AdminMaterialsPage,
-    })),
-);
-const AdminNoticesPage = lazy(() =>
-    import("@/pages/admin/AdminNoticesPage").then(({ AdminNoticesPage }) => ({
-        default: AdminNoticesPage,
-    })),
-);
 const AdminPrincipalProfilePage = lazy(() =>
     import("@/pages/admin/AdminPrincipalProfilePage").then(({ AdminPrincipalProfilePage }) => ({
         default: AdminPrincipalProfilePage,
@@ -130,14 +109,6 @@ const router = createBrowserRouter([
             { path: "principal", element: <PrincipalDeskPage /> },
             { path: "student", element: <StudentCornerPage /> },
             {
-                path: "student/materials",
-                element: (
-                    <FeatureRouteGuard featureKey="MATERIALS">
-                        <MaterialsPage />
-                    </FeatureRouteGuard>
-                ),
-            },
-            {
                 path: "student/results",
                 element: (
                     <FeatureRouteGuard featureKey="EXAM_RESULTS">
@@ -154,22 +125,6 @@ const router = createBrowserRouter([
                 ),
             },
             { path: "tools", element: <ToolsPage /> },
-            {
-                path: "notices",
-                element: (
-                    <FeatureRouteGuard featureKey="NOTICES">
-                        <NoticesPage />
-                    </FeatureRouteGuard>
-                ),
-            },
-            {
-                path: "notices/:id",
-                element: (
-                    <FeatureRouteGuard featureKey="NOTICES">
-                        <NoticeDetailPage />
-                    </FeatureRouteGuard>
-                ),
-            },
             {
                 path: "gallery",
                 element: (
@@ -219,22 +174,6 @@ const router = createBrowserRouter([
                         element: (
                             <FeatureRouteGuard featureKey="EXAM_RESULTS" fallbackTo="/admin">
                                 <AdminAssessmentsPage />
-                            </FeatureRouteGuard>
-                        ),
-                    },
-                    {
-                        path: "materials",
-                        element: (
-                            <FeatureRouteGuard featureKey="MATERIALS" fallbackTo="/admin">
-                                <AdminMaterialsPage />
-                            </FeatureRouteGuard>
-                        ),
-                    },
-                    {
-                        path: "notices",
-                        element: (
-                            <FeatureRouteGuard featureKey="NOTICES" fallbackTo="/admin">
-                                <AdminNoticesPage />
                             </FeatureRouteGuard>
                         ),
                     },

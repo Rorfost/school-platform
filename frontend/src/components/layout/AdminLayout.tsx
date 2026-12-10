@@ -4,9 +4,7 @@ import {
     Award,
     Camera,
     ExternalLink,
-    FileText,
     FolderDown,
-    GraduationCap,
     Layers,
     LayoutDashboard,
     LogOut,
@@ -50,18 +48,6 @@ const NAV_GROUPS: NavGroup[] = [
                 label: "Results & Marks",
                 icon: Award,
                 featureKey: "EXAM_RESULTS",
-            },
-            {
-                to: "/admin/materials",
-                label: "Study Materials",
-                icon: GraduationCap,
-                featureKey: "MATERIALS",
-            },
-            {
-                to: "/admin/notices",
-                label: "Notices & Circulars",
-                icon: FileText,
-                featureKey: "NOTICES",
             },
             { to: "/admin/gallery", label: "Photo Gallery", icon: Camera, featureKey: "GALLERY" },
             {

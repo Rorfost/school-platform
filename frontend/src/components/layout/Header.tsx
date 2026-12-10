@@ -8,7 +8,6 @@ export const NAV_LINKS = [
     { to: "/", label: LABELS.home },
     { to: "/about", label: LABELS.about },
     { to: "/principal", label: LABELS.principalDesk },
-    { to: "/notices", label: LABELS.notices },
     { to: "/gallery", label: LABELS.gallery },
     { to: "/contact", label: LABELS.contact },
 ];

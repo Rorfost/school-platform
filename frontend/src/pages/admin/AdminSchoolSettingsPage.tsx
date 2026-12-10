@@ -199,6 +199,7 @@ export function AdminSchoolSettingsPage() {
             establishedYear: String(formData.get("establishedYear") || "") || null,
             medium: String(formData.get("medium") || "") || null,
             schoolType: String(formData.get("schoolType") || "") || null,
+            motto: String(formData.get("motto") || "") || null,
         };
 
         updateMutation.mutate(payload);
@@ -431,6 +432,12 @@ export function AdminSchoolSettingsPage() {
                             name="schoolType"
                             defaultValue={school?.schoolType ?? ""}
                             placeholder="e.g. Primary (Std 1–8)"
+                        />
+                        <Input
+                            label="School Motto / Tagline"
+                            name="motto"
+                            defaultValue={school?.motto ?? ""}
+                            placeholder="e.g. ॥ સા વિદ્યા યા વિમુક્તયે ॥"
                         />
                     </div>
                 </Card>

@@ -4,7 +4,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipToContent } from "@/components/common/SkipToContent";
 import {
-    BookOpen,
     Calculator,
     Camera,
     Download,
@@ -12,7 +11,6 @@ import {
     Home,
     Info,
     Mail,
-    Newspaper,
     Phone,
     UserCheck,
     X,
@@ -29,41 +27,33 @@ interface NavLinkItem {
     featureKey?: FeatureKey;
 }
 
-const PRIMARY_NAV_LINKS: NavLinkItem[] = [
+const PUBLIC_NAV_LINKS: NavLinkItem[] = [
     { to: "/", label: LABELS.home, icon: Home },
     { to: "/about", label: LABELS.about, icon: Info },
     { to: "/principal", label: LABELS.principalDesk, icon: UserCheck },
-    { to: "/notices", label: LABELS.notices, icon: Newspaper, featureKey: "NOTICES" },
-    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
-    { to: "/contact", label: LABELS.contact, icon: Phone },
-];
-
-const STUDENT_NAV_LINKS: NavLinkItem[] = [
-    { to: "/student/materials", icon: BookOpen, label: LABELS.materials, featureKey: "MATERIALS" },
-    { to: "/student/downloads", icon: Download, label: LABELS.downloads, featureKey: "DOWNLOADS" },
-    { to: "/tools", icon: Calculator, label: LABELS.tools },
     {
         to: "/student/results",
         icon: GraduationCap,
         label: LABELS.results,
         featureKey: "EXAM_RESULTS",
     },
+    { to: "/student/downloads", icon: Download, label: LABELS.downloads, featureKey: "DOWNLOADS" },
+    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
+    { to: "/tools", icon: Calculator, label: LABELS.tools },
+    { to: "/contact", label: LABELS.contact, icon: Phone },
 ];
 
 // Desktop sidebar
 function PublicSidebar() {
     const { isFeatureEnabled } = useFeatureFlags();
 
-    const visiblePrimaryLinks = PRIMARY_NAV_LINKS.filter(
-        (item) => !item.featureKey || isFeatureEnabled(item.featureKey),
-    );
-    const visibleStudentLinks = STUDENT_NAV_LINKS.filter(
+    const visibleLinks = PUBLIC_NAV_LINKS.filter(
         (item) => !item.featureKey || isFeatureEnabled(item.featureKey),
     );
 
     return (
         <nav className="flex flex-col gap-0.5 px-2 py-4" aria-label="મુખ્ય નેવ">
-            {visiblePrimaryLinks.map(({ to, label, icon: Icon }) => (
+            {visibleLinks.map(({ to, label, icon: Icon }) => (
                 <NavLink
                     key={to}
                     to={to}
@@ -89,40 +79,6 @@ function PublicSidebar() {
                     )}
                 </NavLink>
             ))}
-
-            {visibleStudentLinks.length > 0 && (
-                <>
-                    <div className="mx-3 mt-4 border-t border-slate-200" />
-                    <p className="px-3.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {LABELS.studentCorner}
-                    </p>
-                    {visibleStudentLinks.map(({ to, icon: Icon, label }) => (
-                        <NavLink
-                            key={to}
-                            to={to}
-                            className={({ isActive }) =>
-                                `group flex min-h-[42px] items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-all duration-150 ${
-                                    isActive
-                                        ? "bg-brand-900 text-white shadow-md"
-                                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                                }`
-                            }
-                        >
-                            {({ isActive }) => (
-                                <>
-                                    <Icon
-                                        size={17}
-                                        strokeWidth={isActive ? 2.5 : 1.75}
-                                        className={`shrink-0 transition-colors ${isActive ? "text-yellow-400" : "text-slate-400 group-hover:text-slate-700"}`}
-                                        aria-hidden="true"
-                                    />
-                                    <span>{label}</span>
-                                </>
-                            )}
-                        </NavLink>
-                    ))}
-                </>
-            )}
         </nav>
     );
 }
@@ -132,18 +88,16 @@ const ALL_DRAWER_LINKS: NavLinkItem[] = [
     { to: "/", label: LABELS.home, icon: Home },
     { to: "/about", label: LABELS.about, icon: Info },
     { to: "/principal", label: LABELS.principalDesk, icon: UserCheck },
-    { to: "/notices", label: LABELS.notices, icon: Newspaper, featureKey: "NOTICES" },
-    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
-    { to: "/contact", label: LABELS.contact, icon: Mail },
-    { to: "/student/materials", label: LABELS.materials, icon: BookOpen, featureKey: "MATERIALS" },
-    { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
-    { to: "/tools", label: LABELS.tools, icon: Calculator },
     {
         to: "/student/results",
         label: LABELS.results,
         icon: GraduationCap,
         featureKey: "EXAM_RESULTS",
     },
+    { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
+    { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
+    { to: "/tools", label: LABELS.tools, icon: Calculator },
+    { to: "/contact", label: LABELS.contact, icon: Mail },
 ];
 
 function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {

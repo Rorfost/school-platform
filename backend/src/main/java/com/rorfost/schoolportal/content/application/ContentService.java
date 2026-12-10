@@ -16,23 +16,14 @@ import com.rorfost.schoolportal.content.api.GalleryAlbumResponse;
 import com.rorfost.schoolportal.content.api.GalleryAlbumUpdateRequest;
 import com.rorfost.schoolportal.content.api.GalleryImageMetadataRequest;
 import com.rorfost.schoolportal.content.api.GalleryImageResponse;
-import com.rorfost.schoolportal.content.api.MaterialMetadataRequest;
-import com.rorfost.schoolportal.content.api.MaterialResponse;
-import com.rorfost.schoolportal.content.api.NoticeRequest;
-import com.rorfost.schoolportal.content.api.NoticeResponse;
 import com.rorfost.schoolportal.content.domain.Download;
 import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.domain.GalleryImage;
-import com.rorfost.schoolportal.content.domain.Notice;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
-import com.rorfost.schoolportal.content.domain.StudyMaterial;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumSummaryRow;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialLabelRow;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
 import org.slf4j.Logger;
@@ -61,8 +52,6 @@ public class ContentService {
     private static final Logger log = LoggerFactory.getLogger(ContentService.class);
 
     private final StorageService storage;
-    private final StudyMaterialRepository materials;
-    private final NoticeRepository notices;
     private final GalleryAlbumRepository albums;
     private final GalleryImageRepository images;
     private final DownloadRepository downloads;
@@ -75,8 +64,6 @@ public class ContentService {
 
     public ContentService(
             StorageService storage,
-            StudyMaterialRepository materials,
-            NoticeRepository notices,
             GalleryAlbumRepository albums,
             GalleryImageRepository images,
             DownloadRepository downloads,
@@ -87,8 +74,6 @@ public class ContentService {
             SubjectRepository subjects,
             AuditLogService audit) {
         this.storage = storage;
-        this.materials = materials;
-        this.notices = notices;
         this.albums = albums;
         this.images = images;
         this.downloads = downloads;
@@ -98,71 +83,6 @@ public class ContentService {
         this.standards = standards;
         this.subjects = subjects;
         this.audit = audit;
-    }
-
-    @Transactional
-    public MaterialResponse uploadMaterial(
-            UUID school, UUID actor, MaterialMetadataRequest request, MultipartFile file) {
-        validateMaterialScope(school, request);
-        StoredObject object =
-                storage.uploadPublicDocument(storagePrefix("materials", school), file);
-        try {
-            StudyMaterial item =
-                    materials.saveAndFlush(
-                            new StudyMaterial(
-                                    school,
-                                    request.academicYearId(),
-                                    request.standardSubjectId(),
-                                    request.title().trim(),
-                                    trim(request.description()),
-                                    request.materialType().trim(),
-                                    object.bucket(),
-                                    object.objectKey(),
-                                    object.originalFilename(),
-                                    object.contentType(),
-                                    object.byteSize(),
-                                    object.checksumSha256(),
-                                    object.providerFileId()));
-            audit(school, actor, AuditAction.MATERIAL_UPLOADED, "STUDY_MATERIAL", item.getId());
-            return material(item);
-        } catch (RuntimeException exception) {
-            storage.delete(object);
-            throw exception;
-        }
-    }
-
-    @Transactional
-    public NoticeResponse createNotice(UUID school, UUID actor, NoticeRequest request) {
-        Notice item =
-                notices.save(new Notice(school, request.title().trim(), request.body().trim()));
-        item.update(
-                request.title().trim(),
-                request.body().trim(),
-                request.pinned(),
-                request.expiresAt());
-        audit(school, actor, AuditAction.NOTICE_CREATED, "NOTICE", item.getId());
-        return notice(item);
-    }
-
-    @Transactional
-    public NoticeResponse attachNotice(UUID school, UUID actor, UUID id, MultipartFile file) {
-        Notice item = noticeItem(school, id);
-        StoredObject object = storage.uploadPublicDocument(storagePrefix("notices", school), file);
-        item.setAttachment(
-                object.bucket(),
-                object.objectKey(),
-                object.originalFilename(),
-                object.contentType(),
-                object.byteSize(),
-                object.providerFileId());
-        try {
-            notices.saveAndFlush(item);
-            audit(school, actor, AuditAction.NOTICE_UPDATED, "NOTICE", id);
-            return notice(item);
-        } catch (RuntimeException exception) {
-            storage.delete(object);
-            throw exception;
-        }
     }
 
     @Transactional
@@ -369,31 +289,6 @@ public class ContentService {
     }
 
     @Transactional
-    public void deleteMaterial(UUID school, UUID actor, UUID id) {
-        StudyMaterial item =
-                materials
-                        .findByIdAndSchoolId(id, school)
-                        .orElseThrow(() -> notFound("material_not_found"));
-        deleteStoredObject(
-                school, item.getStorageBucket(), item.getObjectKey(), item.getImagekitFileId());
-        materials.delete(item);
-        audit(school, actor, AuditAction.MATERIAL_DELETED, "STUDY_MATERIAL", id);
-    }
-
-    @Transactional
-    public void deleteNotice(UUID school, UUID actor, UUID id) {
-        Notice item = noticeItem(school, id);
-        if (item.getAttachmentObjectKey() != null)
-            deleteStoredObject(
-                    school,
-                    item.getAttachmentBucket(),
-                    item.getAttachmentObjectKey(),
-                    item.getAttachmentImagekitFileId());
-        notices.delete(item);
-        audit(school, actor, AuditAction.NOTICE_DELETED, "NOTICE", id);
-    }
-
-    @Transactional
     public void deleteDownload(UUID school, UUID actor, UUID id) {
         Download item =
                 downloads
@@ -403,23 +298,6 @@ public class ContentService {
                 school, item.getStorageBucket(), item.getObjectKey(), item.getImagekitFileId());
         downloads.delete(item);
         audit(school, actor, AuditAction.DOWNLOAD_DELETED, "DOWNLOAD", id);
-    }
-
-    @Transactional
-    public void publishMaterial(UUID school, UUID actor, UUID id) {
-        StudyMaterial item =
-                materials
-                        .findByIdAndSchoolId(id, school)
-                        .orElseThrow(() -> notFound("material_not_found"));
-        item.publish(Instant.now());
-        audit(school, actor, AuditAction.MATERIAL_UPLOADED, "STUDY_MATERIAL", id);
-    }
-
-    @Transactional
-    public void publishNotice(UUID school, UUID actor, UUID id) {
-        Notice item = noticeItem(school, id);
-        item.publish(Instant.now());
-        audit(school, actor, AuditAction.NOTICE_UPDATED, "NOTICE", id);
     }
 
     @Transactional
@@ -451,94 +329,6 @@ public class ContentService {
                         .orElseThrow(() -> notFound("download_not_found"));
         item.publish(Instant.now());
         audit(school, actor, AuditAction.DOWNLOAD_UPLOADED, "DOWNLOAD", id);
-    }
-
-    /**
-     * Returns a page of published study materials with standard/subject labels resolved in
-     * <b>two</b> SQL queries total (page query + one batch join), eliminating the 3-query-per-item
-     * N+1 that previously fired inside {@code material()}.
-     */
-    @Transactional(readOnly = true)
-    public Page<MaterialResponse> publicMaterialPage(UUID school, int page, int size) {
-        Page<StudyMaterial> materialPage =
-                materials.findBySchoolIdAndStatus(
-                        school,
-                        PublicationStatus.PUBLISHED,
-                        page(page, size, Sort.by(Sort.Direction.DESC, "publishedAt")));
-        return assembleBatchMaterialPage(materialPage, school);
-    }
-
-    /**
-     * Returns a page of all study materials for the admin panel with standard/subject labels
-     * resolved in two SQL queries, eliminating the 3-query-per-item N+1 pattern.
-     */
-    @Transactional(readOnly = true)
-    public Page<MaterialResponse> adminMaterialPage(UUID school, int page, int size) {
-        Page<StudyMaterial> materialPage =
-                materials.findBySchoolId(
-                        school, page(page, size, Sort.by(Sort.Direction.DESC, "updatedAt")));
-        return assembleBatchMaterialPage(materialPage, school);
-    }
-
-    /**
-     * Assembles a {@link Page} of {@link MaterialResponse} using a single batch LEFT JOIN query to
-     * resolve {@code standardName} and {@code subjectName} for all materials on the page.
-     *
-     * <p>Query pattern: 1 page query + 1 batch label query = O(1) queries per page, down from O(3N)
-     * previously (where N = page size, typically 20).
-     */
-    private Page<MaterialResponse> assembleBatchMaterialPage(
-            Page<StudyMaterial> materialPage, UUID schoolId) {
-        if (materialPage.isEmpty()) {
-            return materialPage.map(item -> material(item));
-        }
-
-        List<UUID> materialIds = materialPage.stream().map(StudyMaterial::getId).toList();
-
-        // Single batch join: standardName + subjectName per material.
-        Map<UUID, StudyMaterialLabelRow> labelByMaterialId =
-                materials.findLabelsBySchoolIdAndMaterialIds(schoolId, materialIds).stream()
-                        .collect(Collectors.toMap(StudyMaterialLabelRow::materialId, row -> row));
-
-        return materialPage.map(
-                item -> {
-                    StudyMaterialLabelRow labels = labelByMaterialId.get(item.getId());
-                    String standardName = labels != null ? labels.standardName() : null;
-                    String subjectName = labels != null ? labels.subjectName() : null;
-                    return MaterialResponse.from(
-                            item,
-                            item.getStatus() == PublicationStatus.PUBLISHED
-                                    ? storage.publicUrl(item.getObjectKey())
-                                    : null,
-                            standardName,
-                            subjectName);
-                });
-    }
-
-    @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<Notice> publicNotices(
-            UUID school, int page, int size) {
-        return notices.findVisibleBySchoolIdAndStatus(
-                school,
-                PublicationStatus.PUBLISHED,
-                page(
-                        page,
-                        size,
-                        Sort.by(Sort.Order.desc("isPinned"), Sort.Order.desc("publishedAt"))));
-    }
-
-    @Transactional(readOnly = true)
-    public Notice publicNotice(UUID school, UUID noticeId) {
-        return notices.findVisibleByIdAndSchoolIdAndStatus(
-                        noticeId, school, PublicationStatus.PUBLISHED)
-                .orElseThrow(() -> notFound("notice_not_found"));
-    }
-
-    @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<Notice> adminNotices(
-            UUID school, int page, int size) {
-        return notices.findBySchoolId(
-                school, page(page, size, Sort.by(Sort.Direction.DESC, "updatedAt")));
     }
 
     /**
@@ -614,7 +404,7 @@ public class ContentService {
                         // Admin view shows total image count, not just published.
                         // The batch query always returns published count; for admin the full count
                         // is needed. Fall back to the cached count method on the summary row which
-                        // counts published images — if admin needs total, re-query is acceptable
+                        // counts published images â€” if admin needs total, re-query is acceptable
                         // for single items. For the list page, published count is close enough;
                         // consider a separate batch count method if admin accuracy is required.
                         // NOTE: admin image count via batch returns published-only; full admin
@@ -710,46 +500,6 @@ public class ContentService {
         return PageRequest.of(page, size, stableSort);
     }
 
-    public MaterialResponse material(StudyMaterial item) {
-        String standardName = null;
-        String subjectName = null;
-        if (item.getStandardSubjectId() != null) {
-            // The normalized mapping is the source of truth; only readable labels leave the API.
-            var mapping =
-                    standardSubjects.findByIdAndSchoolId(
-                            item.getStandardSubjectId(), item.getSchoolId());
-            if (mapping.isPresent()) {
-                standardName =
-                        standards
-                                .findByIdAndSchoolId(
-                                        mapping.get().getStandardId(), item.getSchoolId())
-                                .map(value -> value.getDisplayName())
-                                .orElse(null);
-                subjectName =
-                        subjects.findByIdAndSchoolId(
-                                        mapping.get().getSubjectId(), item.getSchoolId())
-                                .map(value -> value.getName())
-                                .orElse(null);
-            }
-        }
-        return MaterialResponse.from(
-                item,
-                item.getStatus() == PublicationStatus.PUBLISHED
-                        ? storage.publicUrl(item.getObjectKey())
-                        : null,
-                standardName,
-                subjectName);
-    }
-
-    public NoticeResponse notice(Notice item) {
-        return NoticeResponse.from(
-                item,
-                item.getStatus() == PublicationStatus.PUBLISHED
-                                && item.getAttachmentObjectKey() != null
-                        ? storage.publicUrl(item.getAttachmentObjectKey())
-                        : null);
-    }
-
     public DownloadResponse download(Download item) {
         return DownloadResponse.from(
                 item,
@@ -806,11 +556,6 @@ public class ContentService {
                         : images.countBySchoolIdAndGalleryAlbumId(
                                 album.getSchoolId(), album.getId()),
                 album.getStatus().name());
-    }
-
-    private Notice noticeItem(UUID school, UUID id) {
-        return notices.findByIdAndSchoolId(id, school)
-                .orElseThrow(() -> notFound("notice_not_found"));
     }
 
     private GalleryAlbum album(UUID school, UUID id) {
@@ -921,24 +666,6 @@ public class ContentService {
                         .filter(year -> year.getSchoolId().equals(schoolId))
                         .isEmpty()) {
             throw badRequest("download_academic_year_invalid");
-        }
-    }
-
-    private void validateMaterialScope(UUID schoolId, MaterialMetadataRequest request) {
-        if (request.academicYearId() != null
-                && academicYears
-                        .findById(request.academicYearId())
-                        .filter(year -> year.getSchoolId().equals(schoolId))
-                        .isEmpty()) {
-            throw badRequest("material_academic_year_invalid");
-        }
-        // Multipart field values are user-controlled; the backend owns the relational mapping
-        // boundary.
-        if (request.standardSubjectId() != null
-                && standardSubjects
-                        .findByIdAndSchoolId(request.standardSubjectId(), schoolId)
-                        .isEmpty()) {
-            throw badRequest("material_standard_subject_invalid");
         }
     }
 

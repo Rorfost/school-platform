@@ -35,9 +35,11 @@ export function AboutPage() {
                             {school.name}
                         </h2>
                         <p className="mt-1 text-sm sm:text-base text-slate-600">{school.address}</p>
-                        <p className="mt-2 text-xs sm:text-sm font-semibold text-blue-900">
-                            ॥ સા વિદ્યા યા વિમુક્તયે ॥
-                        </p>
+                        {school.motto && (
+                            <p className="mt-2 text-xs sm:text-sm font-semibold text-blue-900">
+                                {school.motto}
+                            </p>
+                        )}
                         <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-700 whitespace-pre-line">
                             {school.about}
                         </p>
@@ -64,7 +66,7 @@ export function AboutPage() {
                     </div>
                     <h3 className="text-base font-semibold text-slate-900">શિક્ષણનું માધ્યમ</h3>
                     <p className="mt-1 text-sm text-slate-600">
-                        ગુજરાતી માધ્યમ — ધોરણ ૧ થી ૮ સુધીનું પ્રાથમિક શિક્ષણ.
+                        {school.medium || "ગુજરાતી માધ્યમ"}
                     </p>
                 </Card>
 
@@ -72,7 +74,9 @@ export function AboutPage() {
                     <div className="flex size-10 items-center justify-center rounded-lg bg-blue-50 text-blue-900 mb-3">
                         <Award size={20} aria-hidden="true" />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900">પીએમ શ્રી શાળા</h3>
+                    <h3 className="text-base font-semibold text-slate-900">
+                        {school.schoolType || "પ્રાથમિક શાળા"}
+                    </h3>
                     <p className="mt-1 text-sm text-slate-600">
                         આધુનિક શૈક્ષણિક સુવિધાઓ અને સર્વાંગી બાળ વિકાસ માટે પ્રતિબદ્ધ.
                     </p>

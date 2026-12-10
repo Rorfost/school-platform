@@ -25,8 +25,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -138,6 +136,7 @@ class HttpCacheHeadersContractTest {
                         "Gujarati",
                         "Primary",
                         null,
+                        null,
                         null);
 
         when(schoolService.getPublic(schoolIdA)).thenReturn(responseA);
@@ -190,6 +189,7 @@ class HttpCacheHeadersContractTest {
                         "Gujarati",
                         "Primary",
                         null,
+                        null,
                         null);
 
         SchoolResponse responseB =
@@ -212,6 +212,7 @@ class HttpCacheHeadersContractTest {
                         "2005",
                         "Gujarati",
                         "Primary",
+                        null,
                         null,
                         null);
 
@@ -244,61 +245,6 @@ class HttpCacheHeadersContractTest {
         String etagB = resultB.getResponse().getHeader("ETag");
         assertThat(etagB).isNotEqualTo(etagA);
         assertThat(etagB).contains(schoolIdB.toString());
-    }
-
-    @Test
-    @DisplayName(
-            "GET /api/v1/public/materials returns 60s public cache and ETag conditional validation")
-    void publicMaterials_returnsCacheHeadersAnd304() throws Exception {
-        when(contentService.publicMaterialPage(schoolIdA, 0, 20))
-                .thenReturn(new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0));
-
-        MvcResult result =
-                mockMvc.perform(
-                                get("/api/v1/public/materials")
-                                        .with(withTenant(schoolIdA, "school-alpha")))
-                        .andExpect(status().isOk())
-                        .andExpect(
-                                header().string("Cache-Control", "max-age=60, public, s-maxage=60"))
-                        .andExpect(header().exists("ETag"))
-                        .andReturn();
-
-        String etag = result.getResponse().getHeader("ETag");
-        assertThat(etag).contains(schoolIdA.toString());
-
-        // Conditional GET with matching If-None-Match returns 304
-        mockMvc.perform(
-                        get("/api/v1/public/materials")
-                                .with(withTenant(schoolIdA, "school-alpha"))
-                                .header("If-None-Match", etag))
-                .andExpect(status().isNotModified());
-    }
-
-    @Test
-    @DisplayName(
-            "GET /api/v1/public/notices returns 60s public cache and ETag conditional validation")
-    void publicNotices_returnsCacheHeadersAnd304() throws Exception {
-        when(contentService.publicNotices(schoolIdA, 0, 20))
-                .thenReturn(new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0));
-
-        MvcResult result =
-                mockMvc.perform(
-                                get("/api/v1/public/notices")
-                                        .with(withTenant(schoolIdA, "school-alpha")))
-                        .andExpect(status().isOk())
-                        .andExpect(
-                                header().string("Cache-Control", "max-age=60, public, s-maxage=60"))
-                        .andExpect(header().exists("ETag"))
-                        .andReturn();
-
-        String etag = result.getResponse().getHeader("ETag");
-        assertThat(etag).contains(schoolIdA.toString());
-
-        mockMvc.perform(
-                        get("/api/v1/public/notices")
-                                .with(withTenant(schoolIdA, "school-alpha"))
-                                .header("If-None-Match", etag))
-                .andExpect(status().isNotModified());
     }
 
     @Test

@@ -34,25 +34,6 @@ class ContentController {
         this.featureAccessPolicy = featureAccessPolicy;
     }
 
-    @GetMapping("/materials")
-    PageResponse<MaterialResponse> materials(
-            @AuthenticationPrincipal PrincipalSession p,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.MATERIALS);
-        return PageResponse.from(service.adminMaterialPage(p.schoolId(), page, size));
-    }
-
-    @GetMapping("/notices")
-    PageResponse<NoticeResponse> notices(
-            @AuthenticationPrincipal PrincipalSession p,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.NOTICES);
-        return PageResponse.from(
-                service.adminNotices(p.schoolId(), page, size).map(service::notice));
-    }
-
     @GetMapping("/gallery/albums")
     PageResponse<GalleryAlbumResponse> albums(
             @AuthenticationPrincipal PrincipalSession p,
@@ -86,65 +67,6 @@ class ContentController {
         featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.DOWNLOADS);
         return PageResponse.from(
                 service.adminDownloads(p.schoolId(), page, size).map(service::download));
-    }
-
-    @PostMapping(value = "/materials", consumes = "multipart/form-data")
-    MaterialResponse material(
-            @AuthenticationPrincipal PrincipalSession p,
-            @RequestParam String title,
-            @RequestParam(defaultValue = "DOCUMENT") String materialType,
-            @RequestParam MultipartFile file,
-            @RequestParam(required = false) UUID academicYearId,
-            @RequestParam(required = false) UUID standardSubjectId,
-            @RequestParam(required = false) String description) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.MATERIALS);
-        return service.uploadMaterial(
-                p.schoolId(),
-                p.adminUserId(),
-                new MaterialMetadataRequest(
-                        title, description, materialType, academicYearId, standardSubjectId),
-                file);
-    }
-
-    @PostMapping("/materials/{id}/publish")
-    void publishMaterial(@AuthenticationPrincipal PrincipalSession p, @PathVariable UUID id) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.MATERIALS);
-        service.publishMaterial(p.schoolId(), p.adminUserId(), id);
-    }
-
-    @DeleteMapping("/materials/{id}")
-    void deleteMaterial(@AuthenticationPrincipal PrincipalSession p, @PathVariable UUID id) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.MATERIALS);
-        service.deleteMaterial(p.schoolId(), p.adminUserId(), id);
-    }
-
-    @PostMapping("/notices")
-    NoticeResponse notice(
-            @AuthenticationPrincipal PrincipalSession p,
-            @Valid @org.springframework.web.bind.annotation.RequestBody NoticeRequest r) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.NOTICES);
-        return service.createNotice(p.schoolId(), p.adminUserId(), r);
-    }
-
-    @PostMapping(value = "/notices/{id}/attachment", consumes = "multipart/form-data")
-    NoticeResponse attachment(
-            @AuthenticationPrincipal PrincipalSession p,
-            @PathVariable UUID id,
-            @RequestParam MultipartFile file) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.NOTICES);
-        return service.attachNotice(p.schoolId(), p.adminUserId(), id, file);
-    }
-
-    @PostMapping("/notices/{id}/publish")
-    void publishNotice(@AuthenticationPrincipal PrincipalSession p, @PathVariable UUID id) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.NOTICES);
-        service.publishNotice(p.schoolId(), p.adminUserId(), id);
-    }
-
-    @DeleteMapping("/notices/{id}")
-    void deleteNotice(@AuthenticationPrincipal PrincipalSession p, @PathVariable UUID id) {
-        featureAccessPolicy.requireAdminEnabled(p.schoolId(), FeatureKey.NOTICES);
-        service.deleteNotice(p.schoolId(), p.adminUserId(), id);
     }
 
     @PostMapping("/gallery/albums")

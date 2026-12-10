@@ -75,14 +75,14 @@ class FeatureAccessPolicyTest {
     @Test
     void requirePublicEnabled_materials_enabled_shouldNotThrow() {
         enabledByDefault();
-        assertThatCode(() -> policy.requirePublicEnabled(schoolId, FeatureKey.MATERIALS))
+        assertThatCode(() -> policy.requirePublicEnabled(schoolId, FeatureKey.DOWNLOADS))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void requirePublicEnabled_materials_disabled_shouldThrow404() {
-        disableFeature(FeatureKey.MATERIALS);
-        assertThatThrownBy(() -> policy.requirePublicEnabled(schoolId, FeatureKey.MATERIALS))
+        disableFeature(FeatureKey.DOWNLOADS);
+        assertThatThrownBy(() -> policy.requirePublicEnabled(schoolId, FeatureKey.DOWNLOADS))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasFieldOrPropertyWithValue("code", "feature_not_found");
@@ -91,14 +91,14 @@ class FeatureAccessPolicyTest {
     @Test
     void requirePublicEnabled_notices_enabled_shouldNotThrow() {
         enabledByDefault();
-        assertThatCode(() -> policy.requirePublicEnabled(schoolId, FeatureKey.NOTICES))
+        assertThatCode(() -> policy.requirePublicEnabled(schoolId, FeatureKey.GALLERY))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void requirePublicEnabled_notices_disabled_shouldThrow404() {
-        disableFeature(FeatureKey.NOTICES);
-        assertThatThrownBy(() -> policy.requirePublicEnabled(schoolId, FeatureKey.NOTICES))
+        disableFeature(FeatureKey.GALLERY);
+        assertThatThrownBy(() -> policy.requirePublicEnabled(schoolId, FeatureKey.GALLERY))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasFieldOrPropertyWithValue("code", "feature_not_found");
@@ -157,14 +157,14 @@ class FeatureAccessPolicyTest {
     @Test
     void requireAdminEnabled_materials_enabled_shouldNotThrow() {
         enabledByDefault();
-        assertThatCode(() -> policy.requireAdminEnabled(schoolId, FeatureKey.MATERIALS))
+        assertThatCode(() -> policy.requireAdminEnabled(schoolId, FeatureKey.DOWNLOADS))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void requireAdminEnabled_materials_disabled_shouldThrow403() {
-        disableFeature(FeatureKey.MATERIALS);
-        assertThatThrownBy(() -> policy.requireAdminEnabled(schoolId, FeatureKey.MATERIALS))
+        disableFeature(FeatureKey.DOWNLOADS);
+        assertThatThrownBy(() -> policy.requireAdminEnabled(schoolId, FeatureKey.DOWNLOADS))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.FORBIDDEN)
                 .hasFieldOrPropertyWithValue("code", "feature_disabled");
@@ -173,14 +173,14 @@ class FeatureAccessPolicyTest {
     @Test
     void requireAdminEnabled_notices_enabled_shouldNotThrow() {
         enabledByDefault();
-        assertThatCode(() -> policy.requireAdminEnabled(schoolId, FeatureKey.NOTICES))
+        assertThatCode(() -> policy.requireAdminEnabled(schoolId, FeatureKey.GALLERY))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void requireAdminEnabled_notices_disabled_shouldThrow403() {
-        disableFeature(FeatureKey.NOTICES);
-        assertThatThrownBy(() -> policy.requireAdminEnabled(schoolId, FeatureKey.NOTICES))
+        disableFeature(FeatureKey.GALLERY);
+        assertThatThrownBy(() -> policy.requireAdminEnabled(schoolId, FeatureKey.GALLERY))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.FORBIDDEN)
                 .hasFieldOrPropertyWithValue("code", "feature_disabled");
