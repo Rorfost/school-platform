@@ -1,18 +1,39 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { apiRequest } from "@/api/client";
+import { queryKeys } from "@/api/queryKeys";
 import { ResultsInfoPage } from "@/pages/ResultsInfoPage";
 
-function renderResultsInfoPage() {
-    const queryClient = new QueryClient({
-        defaultOptions: {
-            queries: { retry: false },
+vi.mock("@/api/client", async () => {
+    const actual = await vi.importActual<typeof import("@/api/client")>("@/api/client");
+    return {
+        ...actual,
+        apiRequest: vi.fn(),
+    };
+});
+
+function renderResultsInfoPage(queryClient?: QueryClient) {
+    const client =
+        queryClient ??
+        new QueryClient({
+            defaultOptions: {
+                queries: { retry: false },
+            },
+        });
+
+    client.setQueryData(queryKeys.standards, [
+        {
+            id: "std-8",
+            code: "8",
+            displayName: "ધોરણ ૮",
+            classes: ["A", "B"],
         },
-    });
+    ]);
 
     return render(
-        <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={client}>
             <MemoryRouter>
                 <ResultsInfoPage />
             </MemoryRouter>
@@ -21,23 +42,23 @@ function renderResultsInfoPage() {
 }
 
 describe("ResultsInfoPage", () => {
-    it("renders the annual exam result search form", () => {
-        renderResultsInfoPage();
-
-        expect(
-            screen.getByRole("heading", {
-                name: "પરીક્ષા પરિણામ",
-            }),
-        ).toBeInTheDocument();
-
-        expect(screen.getByLabelText("ધોરણ")).toBeInTheDocument();
-        expect(screen.getByLabelText("વર્ગ")).toBeInTheDocument();
-        expect(screen.getByLabelText("રોલ નંબર")).toBeInTheDocument();
-
-        expect(screen.getByRole("button", { name: /પરિણામ જુઓ/ })).toBeInTheDocument();
+    beforeEach(() => {
+        vi.clearAllMocks();
     });
 
-    it("disables the search button when inputs are empty", () => {
+    it("has no examination selected initially and displays Select Exam placeholder", () => {
+        renderResultsInfoPage();
+
+        const examSelect = screen.getByLabelText("પરિણામનો પ્રકાર") as HTMLSelectElement;
+        expect(examSelect.value).toBe("");
+        expect(screen.getByRole("option", { name: "Select Exam" })).toBeInTheDocument();
+        expect(apiRequest).not.toHaveBeenCalledWith(
+            expect.stringContaining("/api/v1/public/exam-results"),
+            expect.anything(),
+        );
+    });
+
+    it("disables the search button until an examination and valid inputs are provided", () => {
         renderResultsInfoPage();
 
         expect(screen.getByRole("button", { name: /પરિણામ જુઓ/ })).toBeDisabled();
@@ -50,19 +71,73 @@ describe("ResultsInfoPage", () => {
         expect(classSelect).toBeDisabled();
     });
 
-    it("offers annual and Trimasik result types", () => {
+    it("fetches Annual Exam results only when Annual Exam is explicitly selected", async () => {
+        vi.mocked(apiRequest).mockResolvedValueOnce({
+            id: "res-1",
+            resultType: "ANNUAL",
+            studentName: "પટેલ આરવ",
+            rollNumber: 1,
+            standard: "8",
+            studentClass: "A",
+            subjects: [],
+            totalMarks: 0,
+            totalMaxMarks: 0,
+            percentage: 0,
+            grade: "A",
+            status: "PASS",
+        });
+
         renderResultsInfoPage();
 
-        expect(
-            screen.getByRole("option", {
-                name: "પરીક્ષા પરિણામ",
-            }),
-        ).toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText("પરિણામનો પ્રકાર"), {
+            target: { value: "ANNUAL" },
+        });
+        fireEvent.change(screen.getByLabelText("ધોરણ"), { target: { value: "8" } });
+        fireEvent.change(screen.getByLabelText("વર્ગ"), { target: { value: "A" } });
+        fireEvent.change(screen.getByLabelText("રોલ નંબર"), { target: { value: "1" } });
 
-        expect(
-            screen.getByRole("option", {
-                name: "ત્રિમાસિક કસોટી પરિણામ",
-            }),
-        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: /પરિણામ જુઓ/ }));
+
+        await waitFor(() =>
+            expect(apiRequest).toHaveBeenCalledWith(
+                "/api/v1/public/exam-results?standard=8&class=A&rollNumber=1&resultType=ANNUAL",
+                { headers: {} },
+            ),
+        );
+    });
+
+    it("fetches Trimasik Kasoti results when Trimasik Kasoti is selected", async () => {
+        vi.mocked(apiRequest).mockResolvedValueOnce({
+            id: "res-2",
+            resultType: "EKAM_KASOTI",
+            studentName: "પટેલ આરવ",
+            rollNumber: 1,
+            standard: "8",
+            studentClass: "A",
+            subjects: [],
+            totalMarks: 0,
+            totalMaxMarks: 0,
+            percentage: 0,
+            grade: "A",
+            status: "PASS",
+        });
+
+        renderResultsInfoPage();
+
+        fireEvent.change(screen.getByLabelText("પરિણામનો પ્રકાર"), {
+            target: { value: "EKAM_KASOTI" },
+        });
+        fireEvent.change(screen.getByLabelText("ધોરણ"), { target: { value: "8" } });
+        fireEvent.change(screen.getByLabelText("વર્ગ"), { target: { value: "A" } });
+        fireEvent.change(screen.getByLabelText("રોલ નંબર"), { target: { value: "1" } });
+
+        fireEvent.click(screen.getByRole("button", { name: /પરિણામ જુઓ/ }));
+
+        await waitFor(() =>
+            expect(apiRequest).toHaveBeenCalledWith(
+                "/api/v1/public/exam-results?standard=8&class=A&rollNumber=1&resultType=EKAM_KASOTI",
+                { headers: {} },
+            ),
+        );
     });
 });
