@@ -138,6 +138,7 @@ class HttpCacheHeadersContractTest {
                         "Gujarati",
                         "Primary",
                         null,
+                        null,
                         null);
 
         when(schoolService.getPublic(schoolIdA)).thenReturn(responseA);
@@ -190,6 +191,7 @@ class HttpCacheHeadersContractTest {
                         "Gujarati",
                         "Primary",
                         null,
+                        null,
                         null);
 
         SchoolResponse responseB =
@@ -212,6 +214,7 @@ class HttpCacheHeadersContractTest {
                         "2005",
                         "Gujarati",
                         "Primary",
+                        null,
                         null,
                         null);
 

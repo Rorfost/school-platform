@@ -79,7 +79,8 @@ public class SchoolService {
                 trim(request.about()),
                 trim(request.establishedYear()),
                 trim(request.medium()),
-                trim(request.schoolType()));
+                trim(request.schoolType()),
+                trim(request.motto()));
         auditLogService.record(
                 schoolId,
                 actorId,

@@ -17,6 +17,7 @@ export interface SchoolResponse {
     establishedYear: string | null;
     medium: string | null;
     schoolType: string | null;
+    motto?: string | null;
     logoUrl: string | null;
     sealUrl: string | null;
 }
@@ -191,6 +192,7 @@ export interface SchoolUpdateRequest {
     establishedYear?: string | null;
     medium?: string | null;
     schoolType?: string | null;
+    motto?: string | null;
 }
 
 export interface PrincipalProfileUpdateRequest {
