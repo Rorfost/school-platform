@@ -24,8 +24,6 @@ import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.school.domain.School;
 import com.rorfost.schoolportal.school.repository.SchoolRepository;
 
@@ -71,8 +69,6 @@ class AdminContentTenantIsolationTest {
         service =
                 new ContentService(
                         storage,
-                        Mockito.mock(StudyMaterialRepository.class),
-                        Mockito.mock(NoticeRepository.class),
                         albums,
                         images,
                         downloads,

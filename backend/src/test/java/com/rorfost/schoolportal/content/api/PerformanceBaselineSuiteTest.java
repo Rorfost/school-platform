@@ -29,8 +29,6 @@ import com.rorfost.schoolportal.content.domain.PublicationStatus;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
 import com.rorfost.schoolportal.content.repository.GalleryImageRepository;
-import com.rorfost.schoolportal.content.repository.NoticeRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.featureflag.application.FeatureAccessPolicy;
 import com.rorfost.schoolportal.featureflag.application.FeatureFlagService;
 import com.rorfost.schoolportal.featureflag.repository.SchoolFeatureRepository;
@@ -75,8 +73,6 @@ class PerformanceBaselineSuiteTest {
     private SchoolRepository schoolRepository;
     private GalleryAlbumRepository galleryAlbumRepository;
     private GalleryImageRepository galleryImageRepository;
-    private NoticeRepository noticeRepository;
-    private StudyMaterialRepository studyMaterialRepository;
     private DownloadRepository downloadRepository;
     private SchoolFeatureRepository schoolFeatureRepository;
 
@@ -94,8 +90,6 @@ class PerformanceBaselineSuiteTest {
         schoolRepository = mock(SchoolRepository.class);
         galleryAlbumRepository = mock(GalleryAlbumRepository.class);
         galleryImageRepository = mock(GalleryImageRepository.class);
-        noticeRepository = mock(NoticeRepository.class);
-        studyMaterialRepository = mock(StudyMaterialRepository.class);
         downloadRepository = mock(DownloadRepository.class);
         schoolFeatureRepository = mock(SchoolFeatureRepository.class);
         StorageService storageService = mock(StorageService.class);
@@ -146,35 +140,6 @@ class PerformanceBaselineSuiteTest {
                         any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        // Notices
-        when(noticeRepository.findVisibleBySchoolIdAndStatus(
-                        eq(fixtures.schoolIdA),
-                        eq(PublicationStatus.PUBLISHED),
-                        any(Pageable.class)))
-                .thenReturn(new PageImpl<>(dataset.tenantA().notices()));
-        when(noticeRepository.findVisibleBySchoolIdAndStatus(
-                        eq(fixtures.schoolIdB),
-                        eq(PublicationStatus.PUBLISHED),
-                        any(Pageable.class)))
-                .thenReturn(new PageImpl<>(dataset.tenantB().notices()));
-        when(noticeRepository.findVisibleBySchoolIdAndStatus(
-                        eq(fixtures.schoolIdC),
-                        eq(PublicationStatus.PUBLISHED),
-                        any(Pageable.class)))
-                .thenReturn(new PageImpl<>(dataset.tenantC().notices()));
-
-        // Materials
-        when(studyMaterialRepository.findBySchoolIdAndStatus(
-                        eq(fixtures.schoolIdA),
-                        eq(PublicationStatus.PUBLISHED),
-                        any(Pageable.class)))
-                .thenReturn(new PageImpl<>(dataset.tenantA().materials()));
-        when(studyMaterialRepository.findBySchoolIdAndStatus(
-                        eq(fixtures.schoolIdB),
-                        eq(PublicationStatus.PUBLISHED),
-                        any(Pageable.class)))
-                .thenReturn(new PageImpl<>(dataset.tenantB().materials()));
-
         // Downloads
         when(downloadRepository.findBySchoolIdAndStatus(
                         eq(fixtures.schoolIdA),
@@ -192,8 +157,6 @@ class PerformanceBaselineSuiteTest {
         ContentService contentService =
                 new ContentService(
                         storageService,
-                        studyMaterialRepository,
-                        noticeRepository,
                         galleryAlbumRepository,
                         galleryImageRepository,
                         downloadRepository,
@@ -238,23 +201,17 @@ class PerformanceBaselineSuiteTest {
         // Check specific entity bounds
         assertThat(set1.tenantA().albums()).hasSize(12);
         assertThat(set1.tenantA().images()).hasSize(72);
-        assertThat(set1.tenantA().notices()).hasSize(15);
-        assertThat(set1.tenantA().materials()).hasSize(10);
         assertThat(set1.tenantA().downloads()).hasSize(6);
         assertThat(set1.tenantA().results()).hasSize(20);
 
         assertThat(set1.tenantB().albums()).hasSize(1);
         assertThat(set1.tenantB().images()).hasSize(4);
-        assertThat(set1.tenantB().notices()).hasSize(5);
-        assertThat(set1.tenantB().materials()).hasSize(4);
         assertThat(set1.tenantB().downloads()).hasSize(3);
         assertThat(set1.tenantB().results()).hasSize(50);
 
         assertThat(set1.tenantC().albums()).isEmpty();
-        assertThat(set1.tenantC().materials()).isEmpty();
         assertThat(set1.tenantC().downloads()).isEmpty();
         assertThat(set1.tenantC().results()).isEmpty();
-        assertThat(set1.tenantC().notices()).hasSize(3);
     }
 
     @Test
@@ -274,13 +231,12 @@ class PerformanceBaselineSuiteTest {
             long startCold = System.nanoTime();
             publicContentMvc
                     .perform(
-                            get("/api/v1/public/notices")
+                            get("/api/v1/public/school")
                                     .header(
                                             GatewayCredentialAuthenticationFilter
                                                     .GATEWAY_TOKEN_HEADER,
                                             token))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.items").exists());
+                    .andExpect(status().isOk());
             long coldLatencyMs = (System.nanoTime() - startCold) / 1_000_000;
 
             // 3 Warm samples
@@ -289,7 +245,7 @@ class PerformanceBaselineSuiteTest {
                 long startWarm = System.nanoTime();
                 publicContentMvc
                         .perform(
-                                get("/api/v1/public/notices")
+                                get("/api/v1/public/school")
                                         .header(
                                                 GatewayCredentialAuthenticationFilter
                                                         .GATEWAY_TOKEN_HEADER,

@@ -98,7 +98,8 @@ class SchoolTenantIsolationTest {
                 "About School A",
                 "1990",
                 "Gujarati",
-                "Primary");
+                "Primary",
+                null);
         schoolA.changeLogo("branding/school-a/logo.png");
 
         // Synthetic School B with different logo and contact
@@ -121,7 +122,8 @@ class SchoolTenantIsolationTest {
                 "About School B",
                 "2005",
                 "Gujarati",
-                "Primary");
+                "Primary",
+                null);
         schoolB.changeLogo("branding/school-b/logo.png");
 
         // Synthetic Inactive School

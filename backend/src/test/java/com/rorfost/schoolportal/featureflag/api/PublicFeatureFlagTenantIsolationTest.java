@@ -63,7 +63,7 @@ class PublicFeatureFlagTenantIsolationTest {
         Map<String, Boolean> featuresA =
                 Map.of(
                         FeatureKey.GALLERY.name(), true,
-                        FeatureKey.MATERIALS.name(), true,
+                        FeatureKey.DOWNLOADS.name(), true,
                         FeatureKey.EXAM_RESULTS.name(), true);
         when(featureFlagService.getFeaturesForSchool(schoolA)).thenReturn(featuresA);
 
@@ -74,7 +74,7 @@ class PublicFeatureFlagTenantIsolationTest {
                                         TOKEN_A))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.GALLERY").value(true))
-                .andExpect(jsonPath("$.MATERIALS").value(true))
+                .andExpect(jsonPath("$.DOWNLOADS").value(true))
                 .andExpect(jsonPath("$.EXAM_RESULTS").value(true));
     }
 
@@ -84,7 +84,7 @@ class PublicFeatureFlagTenantIsolationTest {
         Map<String, Boolean> featuresB =
                 Map.of(
                         FeatureKey.GALLERY.name(), false,
-                        FeatureKey.MATERIALS.name(), true,
+                        FeatureKey.DOWNLOADS.name(), true,
                         FeatureKey.EXAM_RESULTS.name(), false);
         when(featureFlagService.getFeaturesForSchool(schoolB)).thenReturn(featuresB);
 
@@ -95,7 +95,7 @@ class PublicFeatureFlagTenantIsolationTest {
                                         TOKEN_B))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.GALLERY").value(false))
-                .andExpect(jsonPath("$.MATERIALS").value(true))
+                .andExpect(jsonPath("$.DOWNLOADS").value(true))
                 .andExpect(jsonPath("$.EXAM_RESULTS").value(false));
     }
 

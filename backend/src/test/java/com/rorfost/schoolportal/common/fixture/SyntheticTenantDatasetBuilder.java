@@ -9,8 +9,6 @@ import com.rorfost.schoolportal.academic.domain.Standard;
 import com.rorfost.schoolportal.content.domain.Download;
 import com.rorfost.schoolportal.content.domain.GalleryAlbum;
 import com.rorfost.schoolportal.content.domain.GalleryImage;
-import com.rorfost.schoolportal.content.domain.Notice;
-import com.rorfost.schoolportal.content.domain.StudyMaterial;
 import com.rorfost.schoolportal.featureflag.domain.FeatureKey;
 import com.rorfost.schoolportal.featureflag.domain.SchoolFeature;
 import com.rorfost.schoolportal.school.domain.AnnualExamResult;
@@ -106,51 +104,6 @@ public class SyntheticTenantDatasetBuilder {
             }
         }
 
-        // Notices: 15 published notices
-        List<Notice> notices = new ArrayList<>();
-        for (int i = 1; i <= 15; i++) {
-            Notice notice =
-                    new Notice(
-                            schoolId,
-                            "Notice Announcement #" + i,
-                            "Public notification content for academic session #" + i);
-            notice.update(
-                    "Notice Announcement #" + i,
-                    "Public notification content for academic session #" + i,
-                    i <= 2,
-                    null);
-            notice.publish(Instant.parse("2026-02-01T10:00:00Z").plusSeconds(i * 3600));
-            ReflectionTestUtils.setField(
-                    notice,
-                    "id",
-                    UUID.fromString(String.format("a1d00000-0000-0000-0000-%012d", i)));
-            notices.add(notice);
-        }
-
-        // Study Materials: 10 published items
-        List<StudyMaterial> materials = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
-            StudyMaterial mat =
-                    new StudyMaterial(
-                            schoolId,
-                            UUID.randomUUID(),
-                            UUID.randomUUID(),
-                            "Study Unit Notes #" + i,
-                            "Std " + ((i % 8) + 1) + " Subject Material Details",
-                            "PDF",
-                            "school-platform-bucket",
-                            String.format("schools/%s/materials/unit-%d.pdf", schoolId, i),
-                            "unit-" + i + ".pdf",
-                            "application/pdf",
-                            102400L,
-                            "sha256-dummy",
-                            "file-id-" + i);
-            mat.publish(Instant.parse("2026-02-10T10:00:00Z").plusSeconds(i * 3600));
-            ReflectionTestUtils.setField(
-                    mat, "id", UUID.fromString(String.format("a1e00000-0000-0000-0000-%012d", i)));
-            materials.add(mat);
-        }
-
         // Downloads: 6 published documents
         List<Download> downloads = new ArrayList<>();
         for (int i = 1; i <= 6; i++) {
@@ -226,8 +179,6 @@ public class SyntheticTenantDatasetBuilder {
                 features,
                 albums,
                 images,
-                notices,
-                materials,
                 downloads,
                 standards,
                 results);
@@ -243,8 +194,6 @@ public class SyntheticTenantDatasetBuilder {
         List<SchoolFeature> features = new ArrayList<>();
         features.add(new SchoolFeature(schoolId, FeatureKey.GALLERY, false));
         features.add(new SchoolFeature(schoolId, FeatureKey.EXAM_RESULTS, true));
-        features.add(new SchoolFeature(schoolId, FeatureKey.MATERIALS, true));
-        features.add(new SchoolFeature(schoolId, FeatureKey.NOTICES, true));
         features.add(new SchoolFeature(schoolId, FeatureKey.DOWNLOADS, true));
 
         // Minimal Gallery: 1 album, 4 photos
@@ -274,50 +223,6 @@ public class SyntheticTenantDatasetBuilder {
                             j);
             ReflectionTestUtils.setField(img, "id", imgId);
             images.add(img);
-        }
-
-        // Notices: 5 notices
-        List<Notice> notices = new ArrayList<>();
-        for (int i = 1; i <= 5; i++) {
-            Notice notice =
-                    new Notice(
-                            schoolId,
-                            "School B Notice #" + i,
-                            "Important circular regarding results and examinations #" + i);
-            notice.update(
-                    "School B Notice #" + i,
-                    "Important circular regarding results and examinations #" + i,
-                    i == 1,
-                    null);
-            notice.publish(Instant.parse("2026-02-15T09:00:00Z").plusSeconds(i * 3600));
-            ReflectionTestUtils.setField(
-                    notice,
-                    "id",
-                    UUID.fromString(String.format("b1d00000-0000-0000-0000-%012d", i)));
-            notices.add(notice);
-        }
-
-        List<StudyMaterial> materials = new ArrayList<>();
-        for (int i = 1; i <= 4; i++) {
-            StudyMaterial mat =
-                    new StudyMaterial(
-                            schoolId,
-                            UUID.randomUUID(),
-                            UUID.randomUUID(),
-                            "Exam Revision Notes #" + i,
-                            "Revision guide for upcoming assessments",
-                            "PDF",
-                            "school-platform-bucket",
-                            String.format("schools/%s/materials/rev-%d.pdf", schoolId, i),
-                            "rev-" + i + ".pdf",
-                            "application/pdf",
-                            150000L,
-                            "sha256-mat-b-dummy",
-                            "mat-b-id-" + i);
-            mat.publish(Instant.parse("2026-02-16T10:00:00Z").plusSeconds(i * 3600));
-            ReflectionTestUtils.setField(
-                    mat, "id", UUID.fromString(String.format("b1e00000-0000-0000-0000-%012d", i)));
-            materials.add(mat);
         }
 
         List<Download> downloads = new ArrayList<>();
@@ -394,8 +299,6 @@ public class SyntheticTenantDatasetBuilder {
                 features,
                 albums,
                 images,
-                notices,
-                materials,
                 downloads,
                 standards,
                 results);
@@ -410,30 +313,8 @@ public class SyntheticTenantDatasetBuilder {
         // Features: Minimal (Notices only, Gallery/Materials/Downloads/Results disabled)
         List<SchoolFeature> features = new ArrayList<>();
         features.add(new SchoolFeature(schoolId, FeatureKey.GALLERY, false));
-        features.add(new SchoolFeature(schoolId, FeatureKey.MATERIALS, false));
         features.add(new SchoolFeature(schoolId, FeatureKey.DOWNLOADS, false));
         features.add(new SchoolFeature(schoolId, FeatureKey.EXAM_RESULTS, false));
-        features.add(new SchoolFeature(schoolId, FeatureKey.NOTICES, true));
-
-        List<Notice> notices = new ArrayList<>();
-        for (int i = 1; i <= 3; i++) {
-            Notice notice =
-                    new Notice(
-                            schoolId,
-                            "General School Announcement #" + i,
-                            "Basic portal announcement for parents and students");
-            notice.update(
-                    "General School Announcement #" + i,
-                    "Basic portal announcement for parents and students",
-                    i == 1,
-                    null);
-            notice.publish(Instant.parse("2026-03-01T08:00:00Z").plusSeconds(i * 3600));
-            ReflectionTestUtils.setField(
-                    notice,
-                    "id",
-                    UUID.fromString(String.format("c1d00000-0000-0000-0000-%012d", i)));
-            notices.add(notice);
-        }
 
         return new TenantDataset(
                 schoolId,
@@ -445,8 +326,6 @@ public class SyntheticTenantDatasetBuilder {
                 context,
                 features,
                 Collections.emptyList(),
-                Collections.emptyList(),
-                notices,
                 Collections.emptyList(),
                 Collections.emptyList(),
                 Collections.emptyList(),
@@ -477,8 +356,6 @@ public class SyntheticTenantDatasetBuilder {
             List<SchoolFeature> features,
             List<GalleryAlbum> albums,
             List<GalleryImage> images,
-            List<Notice> notices,
-            List<StudyMaterial> materials,
             List<Download> downloads,
             List<Standard> standards,
             List<AnnualExamResult> results) {
@@ -488,8 +365,6 @@ public class SyntheticTenantDatasetBuilder {
             counts.put("features", features.size());
             counts.put("galleryAlbums", albums.size());
             counts.put("galleryImages", images.size());
-            counts.put("notices", notices.size());
-            counts.put("studyMaterials", materials.size());
             counts.put("downloads", downloads.size());
             counts.put("standards", standards.size());
             counts.put("examResults", results.size());

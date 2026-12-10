@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 import com.rorfost.schoolportal.common.api.PageResponse;
 import com.rorfost.schoolportal.common.exception.DomainException;
 import com.rorfost.schoolportal.content.application.ContentService;
-import com.rorfost.schoolportal.content.domain.Notice;
 import com.rorfost.schoolportal.featureflag.application.FeatureAccessPolicy;
 import com.rorfost.schoolportal.featureflag.application.FeatureFlagService;
 import com.rorfost.schoolportal.featureflag.domain.FeatureKey;
@@ -72,63 +71,6 @@ class PublicContentControllerTest {
     }
 
     @Test
-    void notices_shouldReturnPublicNoticesPageForVerifiedTenant() {
-        bindTenant(schoolId, "dhadhana-school");
-        when(schoolRepository.findByIdAndIsActiveTrue(schoolId)).thenReturn(Optional.of(school));
-
-        Notice notice = new Notice(schoolId, "નવું પરિપત્ર", "મહત્વપૂર્ણ સૂચના");
-        notice.publish(Instant.now());
-
-        NoticeResponse responseDto =
-                new NoticeResponse(
-                        UUID.randomUUID(),
-                        "નવું પરિપત્ર",
-                        "મહત્વપૂર્ણ સૂચના",
-                        false,
-                        null,
-                        "circular.pdf",
-                        "https://ik.imagekit.io/circular.pdf",
-                        "PUBLISHED");
-
-        when(contentService.publicNotices(schoolId, 0, 20))
-                .thenReturn(new PageImpl<>(List.of(notice), PageRequest.of(0, 20), 1));
-        when(contentService.notice(notice)).thenReturn(responseDto);
-
-        PageResponse<NoticeResponse> result = controller.notices(0, 20, null).getBody();
-
-        assertThat(result).isNotNull();
-        assertThat(result.items()).hasSize(1);
-        assertThat(result.items().get(0).title()).isEqualTo("નવું પરિપત્ર");
-        verify(contentService).publicNotices(schoolId, 0, 20);
-    }
-
-    @Test
-    void notice_shouldReturnOnlyTheRequestedTenantVisibleNotice() {
-        bindTenant(schoolId, "dhadhana-school");
-        when(schoolRepository.findByIdAndIsActiveTrue(schoolId)).thenReturn(Optional.of(school));
-
-        UUID noticeId = UUID.randomUUID();
-        Notice notice = new Notice(schoolId, "શાળા સમય", "School A notice body");
-        NoticeResponse responseDto =
-                new NoticeResponse(
-                        noticeId,
-                        "શાળા સમય",
-                        "School A notice body",
-                        false,
-                        null,
-                        null,
-                        null,
-                        "PUBLISHED");
-        when(contentService.publicNotice(schoolId, noticeId)).thenReturn(notice);
-        when(contentService.notice(notice)).thenReturn(responseDto);
-
-        NoticeResponse response = controller.notice(noticeId, null).getBody();
-
-        assertThat(response).isEqualTo(responseDto);
-        verify(contentService).publicNotice(schoolId, noticeId);
-    }
-
-    @Test
     void galleryImages_shouldReturnImagesForAlbumForVerifiedTenant() {
         bindTenant(schoolId, "dhadhana-school");
         when(schoolRepository.findByIdAndIsActiveTrue(schoolId)).thenReturn(Optional.of(school));
@@ -157,7 +99,7 @@ class PublicContentControllerTest {
     void publicEndpoints_shouldThrowWhenTenantMissing() {
         RequestContextHolder.resetRequestAttributes();
 
-        assertThatThrownBy(() -> controller.notices(0, 20, null))
+        assertThatThrownBy(() -> controller.downloads(0, 20, null))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasFieldOrPropertyWithValue("code", "school_not_found");
@@ -168,7 +110,7 @@ class PublicContentControllerTest {
         bindTenant(schoolId, "dhadhana-school");
         when(schoolRepository.findByIdAndIsActiveTrue(schoolId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> controller.notices(0, 20, null))
+        assertThatThrownBy(() -> controller.downloads(0, 20, null))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasFieldOrPropertyWithValue("code", "school_not_found");
@@ -178,16 +120,16 @@ class PublicContentControllerTest {
     void publicEndpoints_disabledFeature_shouldReturn404() {
         // Use a FeatureAccessPolicy backed by a repository that returns a disabled override
         SchoolFeatureRepository sfRepo = Mockito.mock(SchoolFeatureRepository.class);
-        when(sfRepo.findByIdSchoolIdAndIdFeatureKey(schoolId, FeatureKey.NOTICES.name()))
+        when(sfRepo.findByIdSchoolIdAndIdFeatureKey(schoolId, FeatureKey.DOWNLOADS.name()))
                 .thenReturn(
                         Optional.of(
                                 new com.rorfost.schoolportal.featureflag.domain.SchoolFeature(
-                                        schoolId, FeatureKey.NOTICES, false)));
+                                        schoolId, FeatureKey.DOWNLOADS, false)));
         when(sfRepo.findByIdSchoolId(schoolId))
                 .thenReturn(
                         java.util.List.of(
                                 new com.rorfost.schoolportal.featureflag.domain.SchoolFeature(
-                                        schoolId, FeatureKey.NOTICES, false)));
+                                        schoolId, FeatureKey.DOWNLOADS, false)));
         FeatureAccessPolicy disabledPolicy =
                 new FeatureAccessPolicy(new FeatureFlagService(sfRepo));
         PublicContentController disabledController =
@@ -196,7 +138,7 @@ class PublicContentControllerTest {
         bindTenant(schoolId, "dhadhana-school");
         when(schoolRepository.findByIdAndIsActiveTrue(schoolId)).thenReturn(Optional.of(school));
 
-        assertThatThrownBy(() -> disabledController.notices(0, 20, null))
+        assertThatThrownBy(() -> disabledController.downloads(0, 20, null))
                 .isInstanceOf(DomainException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasFieldOrPropertyWithValue("code", "feature_not_found");

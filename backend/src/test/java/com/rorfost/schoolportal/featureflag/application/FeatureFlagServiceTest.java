@@ -42,8 +42,7 @@ class FeatureFlagServiceTest {
 
         // Core School 1 features must be enabled by default
         assertThat(features.get(FeatureKey.GALLERY.name())).isTrue();
-        assertThat(features.get(FeatureKey.MATERIALS.name())).isTrue();
-        assertThat(features.get(FeatureKey.NOTICES.name())).isTrue();
+        assertThat(features.get(FeatureKey.DOWNLOADS.name())).isTrue();
         assertThat(features.get(FeatureKey.DOWNLOADS.name())).isTrue();
         assertThat(features.get(FeatureKey.EXAM_RESULTS.name())).isTrue();
 
@@ -64,18 +63,18 @@ class FeatureFlagServiceTest {
                 .thenReturn(Optional.of(disableGallery));
         when(repository.findByIdSchoolIdAndIdFeatureKey(schoolB, FeatureKey.TIMETABLE.name()))
                 .thenReturn(Optional.of(enableTimetable));
-        when(repository.findByIdSchoolIdAndIdFeatureKey(schoolB, FeatureKey.NOTICES.name()))
+        when(repository.findByIdSchoolIdAndIdFeatureKey(schoolB, FeatureKey.DOWNLOADS.name()))
                 .thenReturn(Optional.empty());
 
         Map<String, Boolean> features = service.getFeaturesForSchool(schoolB);
 
         assertThat(features.get(FeatureKey.GALLERY.name())).isFalse();
         assertThat(features.get(FeatureKey.TIMETABLE.name())).isTrue();
-        assertThat(features.get(FeatureKey.NOTICES.name())).isTrue(); // fallback to default
+        assertThat(features.get(FeatureKey.DOWNLOADS.name())).isTrue(); // fallback to default
 
         assertThat(service.isFeatureEnabled(schoolB, FeatureKey.GALLERY)).isFalse();
         assertThat(service.isFeatureEnabled(schoolB, FeatureKey.TIMETABLE)).isTrue();
-        assertThat(service.isFeatureEnabled(schoolB, FeatureKey.NOTICES)).isTrue();
+        assertThat(service.isFeatureEnabled(schoolB, FeatureKey.DOWNLOADS)).isTrue();
     }
 
     @Test
@@ -184,15 +183,15 @@ class FeatureFlagServiceTest {
 
         when(schoolRepo.findBySlug("school-a")).thenReturn(Optional.of(school));
         when(schoolRepo.existsById(schoolA)).thenReturn(true);
-        when(repository.findByIdSchoolIdAndIdFeatureKey(schoolA, "NOTICES"))
+        when(repository.findByIdSchoolIdAndIdFeatureKey(schoolA, "DOWNLOADS"))
                 .thenReturn(Optional.empty());
 
-        fullService.setSchoolFeatureBySlug("school-a", "NOTICES", false);
+        fullService.setSchoolFeatureBySlug("school-a", "DOWNLOADS", false);
 
         ArgumentCaptor<SchoolFeature> captor = ArgumentCaptor.forClass(SchoolFeature.class);
         verify(repository).save(captor.capture());
         assertThat(captor.getValue().getSchoolId()).isEqualTo(schoolA);
-        assertThat(captor.getValue().getFeatureKey()).isEqualTo("NOTICES");
+        assertThat(captor.getValue().getFeatureKey()).isEqualTo("DOWNLOADS");
         assertThat(captor.getValue().isEnabled()).isFalse();
 
         verify(auditService)
@@ -220,7 +219,7 @@ class FeatureFlagServiceTest {
         when(schoolRepo.findBySlug("nonexistent")).thenReturn(Optional.empty());
 
         org.assertj.core.api.Assertions.assertThatThrownBy(
-                        () -> fullService.setSchoolFeatureBySlug("nonexistent", "NOTICES", true))
+                        () -> fullService.setSchoolFeatureBySlug("nonexistent", "DOWNLOADS", true))
                 .isInstanceOf(com.rorfost.schoolportal.common.exception.DomainException.class)
                 .satisfies(
                         e ->

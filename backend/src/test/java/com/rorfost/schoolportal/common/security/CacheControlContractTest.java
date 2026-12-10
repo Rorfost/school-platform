@@ -229,10 +229,10 @@ class CacheControlContractTest {
 
         @Test
         @DisplayName(
-                "GET /api/v1/public/notices does NOT emit Set-Cookie"
+                "GET /api/v1/public/downloads does NOT emit Set-Cookie"
                         + " (Public Dynamic eligible for Sprint 38 caching)")
-        void publicNotices_noSetCookie() throws Exception {
-            mockMvc.perform(get("/api/v1/public/notices"))
+        void publicDownloads_noSetCookie() throws Exception {
+            mockMvc.perform(get("/api/v1/public/downloads"))
                     .andExpect(status().isOk())
                     .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
         }

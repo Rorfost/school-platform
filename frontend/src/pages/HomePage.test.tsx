@@ -35,7 +35,7 @@ describe("HomePage", () => {
             }),
         ).toBeVisible();
 
-        expect(screen.getByText("અભ્યાસ સામગ્રી")).toBeVisible();
+        expect(screen.queryByText("અભ્યાસ સામગ્રી")).not.toBeInTheDocument();
 
         expect(screen.getByText("પરીક્ષા પરિણામ")).toBeVisible();
 

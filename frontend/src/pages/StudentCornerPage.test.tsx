@@ -30,11 +30,11 @@ describe("StudentCornerPage", () => {
         ).toBeVisible();
 
         expect(
-            screen.getByRole("heading", {
+            screen.queryByRole("heading", {
                 level: 2,
                 name: "અભ્યાસ સામગ્રી",
             }),
-        ).toBeVisible();
+        ).not.toBeInTheDocument();
 
         expect(
             screen.getByRole("heading", {

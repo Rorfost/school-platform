@@ -68,19 +68,19 @@ class ForgedHeaderRequestTest {
                 .thenReturn(
                         Map.of(
                                 FeatureKey.GALLERY.name(), true,
-                                FeatureKey.MATERIALS.name(), true,
+                                FeatureKey.DOWNLOADS.name(), true,
                                 FeatureKey.EXAM_RESULTS.name(), true));
         when(featureFlagService.getFeaturesForSchool(fixtures.schoolIdB))
                 .thenReturn(
                         Map.of(
                                 FeatureKey.GALLERY.name(), false,
-                                FeatureKey.MATERIALS.name(), true,
+                                FeatureKey.DOWNLOADS.name(), true,
                                 FeatureKey.EXAM_RESULTS.name(), true));
         when(featureFlagService.getFeaturesForSchool(fixtures.schoolIdC))
                 .thenReturn(
                         Map.of(
                                 FeatureKey.GALLERY.name(), true,
-                                FeatureKey.MATERIALS.name(), true,
+                                FeatureKey.DOWNLOADS.name(), true,
                                 FeatureKey.EXAM_RESULTS.name(), false));
 
         PublicFeatureFlagController controller =

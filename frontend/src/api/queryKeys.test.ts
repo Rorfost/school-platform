@@ -15,8 +15,8 @@ describe("tenant-safe query key factories", () => {
     it("includes pagination and assessment dimensions in the relevant keys", () => {
         const keys = createQueryKeys("https://school-a.example");
 
-        expect(keys.notices({ page: 0, size: 20 })).not.toEqual(
-            keys.notices({ page: 1, size: 20 }),
+        expect(keys.downloads({ page: 0, size: 20 })).not.toEqual(
+            keys.downloads({ page: 1, size: 20 }),
         );
         expect(keys.resultSettings("3", "ANNUAL")).not.toEqual(
             keys.resultSettings("3", "EKAM_KASOTI"),
