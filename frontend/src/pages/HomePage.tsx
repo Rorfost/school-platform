@@ -33,9 +33,9 @@ export function HomePage() {
                         </p>
                     )}
 
-                    {school.address && (
+                    {/* {school.address && (
                         <p className="mt-2 text-sm text-slate-600">{school.address}</p>
-                    )}
+                    )} */}
 
                     {school.about && (
                         <p className="mt-5 text-sm sm:text-base leading-relaxed text-slate-700 whitespace-pre-line">
