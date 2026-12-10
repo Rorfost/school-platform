@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.rorfost.schoolportal.common.api.PageResponse;
 import com.rorfost.schoolportal.common.exception.DomainException;
 import com.rorfost.schoolportal.content.application.ContentService;
 import com.rorfost.schoolportal.featureflag.application.FeatureAccessPolicy;
@@ -21,14 +20,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -79,8 +75,8 @@ class PublicContentControllerTest {
         GalleryImageResponse img =
                 new GalleryImageResponse(
                         UUID.randomUUID(),
-                        "વાર્ષિક ઉત્સવ ફોટો",
-                        "મુખ્ય કાર્યક્રમ",
+                        "àªµàª¾àª°à«àª·àª¿àª• àª‰àª¤à«àª¸àªµ àª«à«‹àªŸà«‹",
+                        "àª®à«àª–à«àª¯ àª•àª¾àª°à«àª¯àª•à«àª°àª®",
                         1,
                         "https://ik.imagekit.io/photo.jpg",
                         "https://ik.imagekit.io/photo-thumb.jpg",
@@ -91,7 +87,7 @@ class PublicContentControllerTest {
         List<GalleryImageResponse> images = controller.galleryImages(albumId);
 
         assertThat(images).hasSize(1);
-        assertThat(images.get(0).altText()).isEqualTo("વાર્ષિક ઉત્સવ ફોટો");
+        assertThat(images.get(0).altText()).isEqualTo("àªµàª¾àª°à«àª·àª¿àª• àª‰àª¤à«àª¸àªµ àª«à«‹àªŸà«‹");
         verify(contentService).publicAlbumImages(schoolId, albumId);
     }
 

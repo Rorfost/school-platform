@@ -180,5 +180,4 @@ class ContentBatchQueryNPlusOneTest {
             return album;
         }
     }
-
 }

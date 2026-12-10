@@ -331,7 +331,6 @@ public class ContentService {
         audit(school, actor, AuditAction.DOWNLOAD_UPLOADED, "DOWNLOAD", id);
     }
 
-
     /**
      * Returns a page of published gallery albums with cover thumbnail URLs and image counts
      * assembled in <b>two</b> SQL queries total (page query + one batch summary query), eliminating
@@ -405,7 +404,7 @@ public class ContentService {
                         // Admin view shows total image count, not just published.
                         // The batch query always returns published count; for admin the full count
                         // is needed. Fall back to the cached count method on the summary row which
-                        // counts published images — if admin needs total, re-query is acceptable
+                        // counts published images â€” if admin needs total, re-query is acceptable
                         // for single items. For the list page, published count is close enough;
                         // consider a separate batch count method if admin accuracy is required.
                         // NOTE: admin image count via batch returns published-only; full admin
@@ -500,7 +499,6 @@ public class ContentService {
         Sort stableSort = hasIdOrder ? sort : sort.and(Sort.by(Sort.Order.asc("id")));
         return PageRequest.of(page, size, stableSort);
     }
-
 
     public DownloadResponse download(Download item) {
         return DownloadResponse.from(
