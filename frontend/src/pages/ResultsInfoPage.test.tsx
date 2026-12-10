@@ -51,7 +51,7 @@ describe("ResultsInfoPage", () => {
 
         const examSelect = screen.getByLabelText("પરિણામનો પ્રકાર") as HTMLSelectElement;
         expect(examSelect.value).toBe("");
-        expect(screen.getByRole("option", { name: "Select Exam" })).toBeInTheDocument();
+        expect(screen.getByRole("option", { name: "પરીક્ષા પસંદ કરો" })).toBeInTheDocument();
         expect(apiRequest).not.toHaveBeenCalledWith(
             expect.stringContaining("/api/v1/public/exam-results"),
             expect.anything(),

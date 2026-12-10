@@ -131,7 +131,7 @@ export function ResultsInfoPage() {
                             required
                         >
                             <option value="" disabled>
-                                Select Exam
+                                પરીક્ષા પસંદ કરો
                             </option>
                             <option value="ANNUAL">પરીક્ષા પરિણામ</option>
                             <option value="EKAM_KASOTI">ત્રિમાસિક કસોટી પરિણામ</option>

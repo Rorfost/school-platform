@@ -3,7 +3,7 @@
 A reusable, Gujarati-first school portal and focused principal administration panel for primary and secondary schools. Intentionally built as a secure, multi-tenant modular monolith rather than a heavyweight ERP.
 
 - **Product:** Rorfost School Platform (`v1.0.0`)
-- **Reference School:** Dhadhana Primary School (`dhadhana-school-pages`)
+- **Reference School:** Kamboi Primary School (https://kamboi-school.pages.dev)
 
 ---
 
