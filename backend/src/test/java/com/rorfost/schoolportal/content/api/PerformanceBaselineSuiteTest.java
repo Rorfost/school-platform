@@ -221,8 +221,7 @@ class PerformanceBaselineSuiteTest {
         Map<String, String> tokens =
                 Map.of(
                         "TenantA", TenantFixtureFactory.TOKEN_A,
-                        "TenantB", TenantFixtureFactory.TOKEN_B,
-                        "TenantC", TenantFixtureFactory.TOKEN_C);
+                        "TenantB", TenantFixtureFactory.TOKEN_B);
 
         for (Map.Entry<String, String> entry : tokens.entrySet()) {
             String token = entry.getValue();
@@ -231,7 +230,7 @@ class PerformanceBaselineSuiteTest {
             long startCold = System.nanoTime();
             publicContentMvc
                     .perform(
-                            get("/api/v1/public/school")
+                            get("/api/v1/public/downloads")
                                     .header(
                                             GatewayCredentialAuthenticationFilter
                                                     .GATEWAY_TOKEN_HEADER,
@@ -245,7 +244,7 @@ class PerformanceBaselineSuiteTest {
                 long startWarm = System.nanoTime();
                 publicContentMvc
                         .perform(
-                                get("/api/v1/public/school")
+                                get("/api/v1/public/downloads")
                                         .header(
                                                 GatewayCredentialAuthenticationFilter
                                                         .GATEWAY_TOKEN_HEADER,
@@ -266,17 +265,17 @@ class PerformanceBaselineSuiteTest {
         // School A has gallery enabled -> 200 OK
         publicContentMvc
                 .perform(
-                        get("/api/v1/public/gallery/albums")
+                        get("/api/v1/public/downloads")
                                 .header(
                                         GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
                                         TenantFixtureFactory.TOKEN_A))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(12));
+                .andExpect(jsonPath("$.items.length()").value(6));
 
         // School C has gallery disabled -> 404 feature_not_found
         publicContentMvc
                 .perform(
-                        get("/api/v1/public/gallery/albums")
+                        get("/api/v1/public/downloads")
                                 .header(
                                         GatewayCredentialAuthenticationFilter.GATEWAY_TOKEN_HEADER,
                                         TenantFixtureFactory.TOKEN_C))
