@@ -41,34 +41,6 @@ public class PublicContentController {
                     .cachePublic()
                     .sMaxAge(java.time.Duration.ofSeconds(60));
 
-    @GetMapping("/materials")
-    org.springframework.http.ResponseEntity<PageResponse<MaterialResponse>> materials(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            org.springframework.web.context.request.WebRequest webRequest) {
-        UUID schoolId = resolveTenantSchoolId();
-        featureAccessPolicy.requirePublicEnabled(schoolId, FeatureKey.MATERIALS);
-        PageResponse<MaterialResponse> response =
-                PageResponse.from(contentService.publicMaterialPage(schoolId, page, size));
-        String etag =
-                "\""
-                        + schoolId
-                        + ":materials:"
-                        + page
-                        + ":"
-                        + size
-                        + ":"
-                        + response.hashCode()
-                        + "\"";
-        if (webRequest != null && webRequest.checkNotModified(etag)) {
-            return null;
-        }
-        return org.springframework.http.ResponseEntity.ok()
-                .cacheControl(PUBLIC_CONTENT_CACHE)
-                .eTag(etag)
-                .body(response);
-    }
-
     @GetMapping("/gallery/albums")
     org.springframework.http.ResponseEntity<PageResponse<GalleryAlbumResponse>> galleryAlbums(
             @RequestParam(defaultValue = "0") int page,

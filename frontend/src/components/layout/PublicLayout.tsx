@@ -38,7 +38,6 @@ const PRIMARY_NAV_LINKS: NavLinkItem[] = [
 ];
 
 const STUDENT_NAV_LINKS: NavLinkItem[] = [
-    { to: "/student/materials", icon: BookOpen, label: LABELS.materials, featureKey: "MATERIALS" },
     { to: "/student/downloads", icon: Download, label: LABELS.downloads, featureKey: "DOWNLOADS" },
     { to: "/tools", icon: Calculator, label: LABELS.tools },
     {
@@ -133,7 +132,6 @@ const ALL_DRAWER_LINKS: NavLinkItem[] = [
     { to: "/principal", label: LABELS.principalDesk, icon: UserCheck },
     { to: "/gallery", label: LABELS.gallery, icon: Camera, featureKey: "GALLERY" },
     { to: "/contact", label: LABELS.contact, icon: Mail },
-    { to: "/student/materials", label: LABELS.materials, icon: BookOpen, featureKey: "MATERIALS" },
     { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
     { to: "/tools", label: LABELS.tools, icon: Calculator },
     {

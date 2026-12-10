@@ -35,9 +35,6 @@ const GalleryPage = lazy(() =>
 const HomePage = lazy(() =>
     import("@/pages/HomePage").then(({ HomePage }) => ({ default: HomePage })),
 );
-const MaterialsPage = lazy(() =>
-    import("@/pages/MaterialsPage").then(({ MaterialsPage }) => ({ default: MaterialsPage })),
-);
 const PrincipalDeskPage = lazy(() =>
     import("@/pages/PrincipalDeskPage").then(({ PrincipalDeskPage }) => ({
         default: PrincipalDeskPage,
@@ -85,11 +82,6 @@ const AdminGalleryAlbumPage = lazy(() =>
         default: AdminGalleryAlbumPage,
     })),
 );
-const AdminMaterialsPage = lazy(() =>
-    import("@/pages/admin/AdminMaterialsPage").then(({ AdminMaterialsPage }) => ({
-        default: AdminMaterialsPage,
-    })),
-);
 const AdminPrincipalProfilePage = lazy(() =>
     import("@/pages/admin/AdminPrincipalProfilePage").then(({ AdminPrincipalProfilePage }) => ({
         default: AdminPrincipalProfilePage,
@@ -116,14 +108,6 @@ const router = createBrowserRouter([
             { path: "about", element: <AboutPage /> },
             { path: "principal", element: <PrincipalDeskPage /> },
             { path: "student", element: <StudentCornerPage /> },
-            {
-                path: "student/materials",
-                element: (
-                    <FeatureRouteGuard featureKey="MATERIALS">
-                        <MaterialsPage />
-                    </FeatureRouteGuard>
-                ),
-            },
             {
                 path: "student/results",
                 element: (
@@ -190,14 +174,6 @@ const router = createBrowserRouter([
                         element: (
                             <FeatureRouteGuard featureKey="EXAM_RESULTS" fallbackTo="/admin">
                                 <AdminAssessmentsPage />
-                            </FeatureRouteGuard>
-                        ),
-                    },
-                    {
-                        path: "materials",
-                        element: (
-                            <FeatureRouteGuard featureKey="MATERIALS" fallbackTo="/admin">
-                                <AdminMaterialsPage />
                             </FeatureRouteGuard>
                         ),
                     },

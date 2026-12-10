@@ -38,15 +38,6 @@ export function HomePage() {
 
     const studentShortcuts: HomeShortcut[] = [
         {
-            to: "/student/materials",
-            title: LABELS.materials,
-            description: "ધોરણ ૧ થી ૮ માટે અભ્યાસ સામગ્રી",
-            icon: BookOpen,
-            badgeText: "અભ્યાસ",
-            badgeVariant: "primary",
-            featureKey: "MATERIALS",
-        },
-        {
             to: "/student/results",
             title: LABELS.results,
             description: "ત્રિમાસિક કસોટી અને પરીક્ષા પરિણામ અંગેની માહિતી",

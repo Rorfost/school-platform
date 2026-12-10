@@ -39,7 +39,6 @@ const NAV_ITEMS: MobileNavItem[] = [
 
 const STUDENT_NAV_ITEMS: MobileNavItem[] = [
     { to: "/student/downloads", label: LABELS.downloads, icon: Download, featureKey: "DOWNLOADS" },
-    { to: "/student/materials", label: LABELS.materials, icon: BookOpen, featureKey: "MATERIALS" },
     { to: "/tools", label: LABELS.tools, icon: Calculator },
     {
         to: "/student/results",

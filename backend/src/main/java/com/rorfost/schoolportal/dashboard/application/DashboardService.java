@@ -6,7 +6,6 @@ import com.rorfost.schoolportal.academic.repository.SubjectRepository;
 import com.rorfost.schoolportal.content.domain.PublicationStatus;
 import com.rorfost.schoolportal.content.repository.DownloadRepository;
 import com.rorfost.schoolportal.content.repository.GalleryAlbumRepository;
-import com.rorfost.schoolportal.content.repository.StudyMaterialRepository;
 import com.rorfost.schoolportal.dashboard.api.DashboardSummaryResponse;
 
 import org.springframework.stereotype.Service;
@@ -20,7 +19,6 @@ public class DashboardService {
     private final StudentRepository studentRepository;
     private final StandardRepository standardRepository;
     private final SubjectRepository subjectRepository;
-    private final StudyMaterialRepository studyMaterialRepository;
     private final GalleryAlbumRepository galleryAlbumRepository;
     private final DownloadRepository downloadRepository;
 
@@ -28,13 +26,11 @@ public class DashboardService {
             StudentRepository studentRepository,
             StandardRepository standardRepository,
             SubjectRepository subjectRepository,
-            StudyMaterialRepository studyMaterialRepository,
             GalleryAlbumRepository galleryAlbumRepository,
             DownloadRepository downloadRepository) {
         this.studentRepository = studentRepository;
         this.standardRepository = standardRepository;
         this.subjectRepository = subjectRepository;
-        this.studyMaterialRepository = studyMaterialRepository;
         this.galleryAlbumRepository = galleryAlbumRepository;
         this.downloadRepository = downloadRepository;
     }
@@ -43,9 +39,6 @@ public class DashboardService {
         long totalStudents = studentRepository.countBySchoolIdAndIsArchivedFalse(schoolId);
         long totalStandards = standardRepository.countBySchoolIdAndIsArchivedFalse(schoolId);
         long totalSubjects = subjectRepository.countBySchoolIdAndIsArchivedFalse(schoolId);
-        long publishedMaterials =
-                studyMaterialRepository.countBySchoolIdAndStatus(
-                        schoolId, PublicationStatus.PUBLISHED);
         long publishedGalleryAlbums =
                 galleryAlbumRepository.countBySchoolIdAndStatus(
                         schoolId, PublicationStatus.PUBLISHED);
@@ -55,7 +48,6 @@ public class DashboardService {
                 totalStudents,
                 totalStandards,
                 totalSubjects,
-                publishedMaterials,
                 publishedGalleryAlbums,
                 totalDownloads);
     }

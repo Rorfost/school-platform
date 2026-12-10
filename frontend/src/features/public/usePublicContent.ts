@@ -6,15 +6,8 @@ import {
     DownloadResponse,
     GalleryAlbumResponse,
     GalleryImageResponse,
-    MaterialResponse,
     PageResponse,
 } from "../../api/types";
-
-function fetchPublicMaterials(page: number, size: number) {
-    return apiRequest<PageResponse<MaterialResponse>>(
-        `/api/v1/public/materials?page=${page}&size=${size}`,
-    );
-}
 
 function fetchPublicDownloads(page: number, size: number) {
     return apiRequest<PageResponse<DownloadResponse>>(
@@ -35,13 +28,6 @@ export function usePublicGalleryAlbums(page = 0, size = 20) {
     });
 }
 
-export function usePublicMaterials(page = 0, size = 50) {
-    return useQuery<PageResponse<MaterialResponse>>({
-        queryKey: queryKeys.materials({ page, size }),
-        queryFn: () => fetchPublicMaterials(page, size),
-    });
-}
-
 export function usePublicDownloads(page = 0, size = 50) {
     return useQuery<PageResponse<DownloadResponse>>({
         queryKey: queryKeys.downloads({ page, size }),
@@ -54,10 +40,6 @@ export function prefetchPublicRoute(queryClient: QueryClient, pathname: string) 
     // Student results, sessions, and admin data must never be prefetched.
     switch (pathname) {
         case "/student/materials":
-            void queryClient.prefetchQuery({
-                queryKey: queryKeys.materials({ page: 0, size: 50 }),
-                queryFn: () => fetchPublicMaterials(0, 50),
-            });
             return;
         case "/student/downloads":
             void queryClient.prefetchQuery({
