@@ -125,9 +125,7 @@ export function ResultsInfoPage() {
                             label="પરિણામનો પ્રકાર"
                             value={resultType}
                             onChange={(event) => {
-                                setResultType(
-                                    event.target.value as "" | "ANNUAL" | "EKAM_KASOTI",
-                                );
+                                setResultType(event.target.value as "" | "ANNUAL" | "EKAM_KASOTI");
                                 setError(null);
                             }}
                             required

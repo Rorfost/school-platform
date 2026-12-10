@@ -163,7 +163,6 @@ export function AdminDashboardPage() {
                             Manage academic setup →
                         </Link>
                     </Card>
-
                 </div>
             )}
 
