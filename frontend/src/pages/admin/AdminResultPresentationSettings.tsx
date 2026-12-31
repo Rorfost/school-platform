@@ -6,6 +6,7 @@ import { queryKeys } from "@/api/queryKeys";
 import type { GradeBand, ResultPresentationSettingsResponse } from "@/api/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DateInput } from "@/components/ui/DateInput";
 import { Input } from "@/components/ui/Input";
 import type { ResultSettingsTab } from "./AdminAssessmentsPage";
 
@@ -182,10 +183,9 @@ export function AdminResultPresentationSettings({
                                 defaultValue={value.resultPlace ?? ""}
                                 placeholder="દા.ત. ધધાણા"
                             />
-                            <Input
+                            <DateInput
                                 label="Result date (તારીખ)"
                                 name="resultDate"
-                                type="date"
                                 defaultValue={value.resultDate ?? ""}
                             />
                         </div>
@@ -304,10 +304,9 @@ export function AdminResultPresentationSettings({
                                 defaultValue={value.ekamResultPlace ?? ""}
                                 placeholder="દા.ત. ધધાણા"
                             />
-                            <Input
+                            <DateInput
                                 label="Result date (તારીખ)"
                                 name="ekamResultDate"
-                                type="date"
                                 defaultValue={value.ekamResultDate ?? ""}
                             />
                         </div>
