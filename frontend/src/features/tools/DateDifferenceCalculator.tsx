@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowLeftRight, CalendarRange, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { DateInput } from "@/components/ui/DateInput";
 import { ToolCard, ToolResult } from "@/features/tools/ToolCard";
 import {
     calculateCalendarDifference,
@@ -45,23 +45,23 @@ export function DateDifferenceCalculator() {
             icon={CalendarRange}
         >
             <div className="grid gap-3 sm:grid-cols-2">
-                <Input
-                    type="date"
+                <DateInput
                     label="શરૂઆતની તારીખ"
                     value={startDate}
-                    onChange={(event) => {
-                        setStartDate(event.target.value);
+                    onChange={(nextDate) => {
+                        setStartDate(nextDate);
                         clearResult();
                     }}
+                    invalidMessage="યોગ્ય તારીખ દાખલ કરો (dd/mm/yyyy)."
                 />
-                <Input
-                    type="date"
+                <DateInput
                     label="અંતિમ તારીખ"
                     value={endDate}
-                    onChange={(event) => {
-                        setEndDate(event.target.value);
+                    onChange={(nextDate) => {
+                        setEndDate(nextDate);
                         clearResult();
                     }}
+                    invalidMessage="યોગ્ય તારીખ દાખલ કરો (dd/mm/yyyy)."
                 />
             </div>
             {error && (

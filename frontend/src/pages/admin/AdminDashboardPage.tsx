@@ -20,6 +20,7 @@ import type { VisitResponse } from "@/api/types";
 import { useAdminAuditLogs, useAdminDashboardSummary } from "@/features/admin/useAdminData";
 import { useAuth } from "@/features/auth/useAuth";
 import { useEffectiveSchoolInfo, usePublicPrincipalProfile } from "@/features/school/useSchoolData";
+import { formatDateTime } from "@/utils/date";
 
 export function AdminDashboardPage() {
     const { principal } = useAuth();
@@ -241,7 +242,7 @@ export function AdminDashboardPage() {
                                     </span>
                                 </div>
                                 <span className="text-slate-400 text-xs">
-                                    {new Date(log.createdAt).toLocaleString()}
+                                    {formatDateTime(log.createdAt)}
                                 </span>
                             </div>
                         ))}

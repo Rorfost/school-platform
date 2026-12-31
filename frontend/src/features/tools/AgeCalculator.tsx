@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, Copy, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { DateInput } from "@/components/ui/DateInput";
 import { ToolCard, ToolResult } from "@/features/tools/ToolCard";
 import {
     calculateCalendarDifference,
@@ -78,24 +78,24 @@ export function AgeCalculator() {
             icon={CalendarDays}
         >
             <div className="grid gap-3 sm:grid-cols-2">
-                <Input
-                    type="date"
+                <DateInput
                     label="જન્મ તારીખ"
                     value={dateOfBirth}
-                    onChange={(event) => {
-                        setDateOfBirth(event.target.value);
+                    onChange={(nextDate) => {
+                        setDateOfBirth(nextDate);
                         clearResult();
                     }}
+                    invalidMessage="યોગ્ય તારીખ દાખલ કરો (dd/mm/yyyy)."
                     error={error && !dateOfBirth ? error : undefined}
                 />
-                <Input
-                    type="date"
+                <DateInput
                     label="ઉંમર કઈ તારીખે"
                     value={asOnDate}
-                    onChange={(event) => {
-                        setAsOnDate(event.target.value);
+                    onChange={(nextDate) => {
+                        setAsOnDate(nextDate);
                         clearResult();
                     }}
+                    invalidMessage="યોગ્ય તારીખ દાખલ કરો (dd/mm/yyyy)."
                 />
             </div>
             <div className="flex flex-wrap gap-2" aria-label="ઝડપી તારીખ પસંદગી">
